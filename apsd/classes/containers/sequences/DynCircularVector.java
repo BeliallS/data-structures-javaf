@@ -56,31 +56,33 @@ public class DynCircularVector<Data> extends DynCircularVectorBase<Data> {
             throw new IndexOutOfBoundsException("Cannot InsertAt position " + pos + "; size is " + this.size);
         }
 
-        // 1. Assicura che ci sia spazio (chiama Realloc se size == capacity)
-        //    Grow(n) è ereditato da DynCircularVectorBase.
-        Grow(Natural.ONE); // arr, arr.length, e start potrebbero essere cambiati!
+        // 1. Ensure capacity
+        Grow(Natural.ONE); // This might change arr, arr.length, and start
 
-        // 2. Logica di Inserimento (Ottimizzata per Deq)
-
-        if (pos == 0) { // Inserimento in Testa (O(1))
-            // Sposta 'start' indietro (con wrap-around)
+        // 2. Decide which way to shift elements (optimizing for circular buffer)
+        // If inserting in the first half, shift left. Otherwise, shift right.
+        if (pos < this.size / 2) {
+            // Shift elements [0..pos-1] to the left
             this.start = (this.start - 1 + arr.length) % arr.length;
-            // SetAt(dat, 0) ora scriverà nella nuova posizione 'start'
-            SetAt(element, Natural.ZERO);
-        } else if (pos == this.size) { // Inserimento in Coda (O(1))
-            // SetAt(dat, size) scriverà in (start + size) % cap
-            SetAt(element, Natural.Of(this.size));
-            // Expand(ONE) non serve perché 'size' si incrementa dopo
-        } else { // Inserimento nel Mezzo (O(N))
-            // Sposta a destra gli elementi da 'pos' a 'size-1'
-            for (long i = this.size - 1; i >= pos; i--) {
-                // GetAt(i) -> SetAt(i+1)
-                SetAt(GetAt(Natural.Of(i)), Natural.Of(i+1));
+            for (long i = 0; i < pos; i++) {
+                long oldPhysical = (this.start + 1 + i) % arr.length;
+                long newPhysical = (this.start + i) % arr.length;
+                arr[(int)newPhysical] = arr[(int)oldPhysical];
             }
-            SetAt(element, position);
+        } else {
+            // Shift elements [pos..size-1] to the right
+            for (long i = this.size - 1; i >= pos; i--) {
+                long oldPhysical = (this.start + i) % arr.length;
+                long newPhysical = (this.start + i + 1) % arr.length;
+                arr[(int)newPhysical] = arr[(int)oldPhysical];
+            }
         }
 
-        // 3. Incrementa la dimensione
+        // 3. Insert the new element at the now-empty logical position `pos`
+        long physicalIndex = (this.start + pos) % arr.length;
+        arr[(int)physicalIndex] = element;
+
+        // 4. Increment size
         this.size++;
     }
 
