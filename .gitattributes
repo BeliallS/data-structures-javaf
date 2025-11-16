@@ -1,0 +1,13 @@
+# Imposta il comportamento di default
+* text=auto
+
+# Per i file di codice sorgente, forza i finali di riga LF (Linux/Mac)
+*.java text eol=lf
+*.md text eol=lf
+*.xml text eol=lf
+*.properties text eol=lf
+makefile text eol=lf
+
+# Per gli script specifici di Windows, forza CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf

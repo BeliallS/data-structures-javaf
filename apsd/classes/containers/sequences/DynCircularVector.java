@@ -1,0 +1,141 @@
+package apsd.classes.containers.sequences;
+
+import apsd.classes.containers.sequences.abstractbases.DynCircularVectorBase;
+import apsd.classes.utilities.Natural;
+import apsd.interfaces.containers.base.TraversableContainer;
+import apsd.interfaces.containers.sequences.DynVector;
+import apsd.interfaces.containers.sequences.MutableSequence;
+
+/** Object: Concrete dynamic circular vector implementation. */
+public class DynCircularVector<Data> extends DynCircularVectorBase<Data> {
+
+    public DynCircularVector() {
+        super(); // Chiama DynCircularVectorBase()
+    }
+
+
+    public DynCircularVector(Natural inisize) {
+        super(inisize); // Chiama DynCircularVectorBase(Natural)
+    }
+
+    public DynCircularVector(TraversableContainer<Data> con) {
+        // 1. Chiama super(con.Size()). Questo alloca arr con la capacità
+        //    corretta, ma imposta this.size = 0L e this.start = 0L.
+        super(con.Size());
+
+        // 2. Copia gli elementi nell'array 'arr' (ereditato)
+        //    L'array è lineare perché start=0 e size=0.
+        final Natural index = new Natural(0L);
+        con.TraverseForward(dat -> {
+            arr[(int) index.Increment().ToLong()] = dat;
+            return false; // Continua
+        });
+
+        // 3. (CRUCIALE) Aggiorna this.size (ereditato) al numero
+        //    di elementi effettivamente copiati.
+        this.size = index.ToLong();
+    }
+
+    @SuppressWarnings("unchecked")
+    protected DynCircularVector(Data[] arr) {
+        super(); // Chiama il costruttore di default
+        this.arr = (arr != null) ? arr : (Data[]) new Object[0];
+        this.start = 0L; // Un nuovo array è sempre lineare
+        this.size = this.arr.length; // Il nuovo array è pieno
+    }
+
+    @Override
+    protected MutableSequence<Data> NewVector(Data[] arr) {
+        return new DynCircularVector<>(arr);
+    }
+
+    @Override
+    public void InsertAt(Data element, Natural position) throws IndexOutOfBoundsException {
+        long pos = position.ToLong();
+        if (pos > this.size || pos < 0) {
+            throw new IndexOutOfBoundsException("Cannot InsertAt position " + pos + "; size is " + this.size);
+        }
+
+        // 1. Assicura che ci sia spazio (chiama Realloc se size == capacity)
+        //    Grow(n) è ereditato da DynCircularVectorBase.
+        Grow(Natural.ONE); // arr, arr.length, e start potrebbero essere cambiati!
+
+        // 2. Logica di Inserimento (Ottimizzata per Deq)
+
+        if (pos == 0) { // Inserimento in Testa (O(1))
+            // Sposta 'start' indietro (con wrap-around)
+            this.start = (this.start - 1 + arr.length) % arr.length;
+            // SetAt(dat, 0) ora scriverà nella nuova posizione 'start'
+            SetAt(element, Natural.ZERO);
+        } else if (pos == this.size) { // Inserimento in Coda (O(1))
+            // SetAt(dat, size) scriverà in (start + size) % cap
+            SetAt(element, Natural.Of(this.size));
+            // Expand(ONE) non serve perché 'size' si incrementa dopo
+        } else { // Inserimento nel Mezzo (O(N))
+            // Sposta a destra gli elementi da 'pos' a 'size-1'
+            for (long i = this.size - 1; i >= pos; i--) {
+                // GetAt(i) -> SetAt(i+1)
+                SetAt(GetAt(Natural.Of(i)), Natural.Of(i+1));
+            }
+            SetAt(element, position);
+        }
+
+        // 3. Incrementa la dimensione
+        this.size++;
+    }
+
+    /**
+     * (Implementazione O(1)/O(N))
+     * Rimuove un elemento. Ottimizzato O(1) per testa e coda.
+     * @param position l'indice dell'elemento da rimuovere (da 0 a size-1)
+     * @return l'elemento che è stato rimosso
+     * @throws IndexOutOfBoundsException se la posizione è fuori dai limiti
+     */
+    @Override
+    public Data AtNRemove(Natural position) throws IndexOutOfBoundsException {
+        // 1. Controlla i limiti e ottieni l'elemento
+        //    GetAt(pos) è ereditato e chiama ExcIfOutOfBound(pos)
+        //    che controlla pos < this.size (corretto).
+        Data dat = GetAt(position);
+        long pos = position.ToLong();
+
+        // 2. Logica di Rimozione (Ottimizzata per Deq)
+
+        if (pos == 0) { // Rimozione dalla Testa (O(1))
+            // Fa il null-out del vecchio 'start' (per GC)
+            SetAt(null, Natural.ZERO);
+            // Sposta 'start' in avanti
+            this.start = (this.start + 1) % arr.length;
+        } else if (pos == this.size - 1) { // Rimozione dalla Coda (O(1))
+            // Fa il null-out dell'ultimo elemento logico
+            SetAt(null, position);
+        } else { // Rimozione dal Mezzo (O(N))
+            // Sposta a sinistra gli elementi da 'pos+1' a 'size-1'
+            for (long i = pos; i < this.size - 1; i++) {
+                // GetAt(i+1) -> SetAt(i)
+                SetAt(GetAt(Natural.Of(i+1)), Natural.Of(i));
+            }
+            // Fa il null-out dell'ultimo elemento (ora duplicato)
+            SetAt(null, Natural.Of(this.size - 1));
+        }
+
+        // 3. Decrementa la dimensione e controlla Shrink
+        //    Reduce(ONE) (ereditato) fa:
+        //    - (Non fa il null-out, l'abbiamo fatto noi)
+        //    - decrementa this.size
+        //    - chiama Shrink() (ereditato)
+        // In questo caso, è più semplice fare:
+        this.size--;
+        Shrink(); // Chiama Shrink manualmente
+
+        // 4. Restituisci l'elemento
+        return dat;
+    }
+
+    @Override
+    public DynVector<Data> SubVector(Natural from, Natural to) {
+        return (DynCircularVector<Data>) SubSequence(from, to);
+    }
+
+
+}
