@@ -4,7 +4,11 @@ import apsd.classes.containers.sequences.Vector;
 import apsd.classes.utilities.Natural;
 import apsd.interfaces.containers.base.TraversableContainer;
 
-/** Object: Abstract (static) circular vector base implementation. */
+/**
+ * Classe base astratta per un vettore circolare a dimensione fissa (statico).
+ *
+ * @param <Data> Il tipo di dati memorizzati nel vettore.
+ */
 abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
     protected long start = 0L;
@@ -19,87 +23,85 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
         start = 0L;
     }
 
-    /* ************************************************************************ */
-  /* Override specific member functions from ReallocableContainer             */
-  /* ************************************************************************ */
-
+    /**
+     * Rialloca il vettore con una nuova capacità.
+     * <p>
+     * Questo metodo gestisce la complessità della copia degli elementi da un buffer
+     * circolare a un nuovo array lineare. Gli elementi vengono "srotolati"
+     * dalla loro disposizione circolare e copiati in modo lineare nel nuovo array.
+     *
+     * @param newsize La nuova capacità del vettore.
+     * @throws ArithmeticException se la nuova dimensione supera Integer.MAX_VALUE.
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void Realloc(Natural newsize) {
         long newCap = newsize.ToLong();
         if (newCap >= Integer.MAX_VALUE) {
-            throw new ArithmeticException("Overflow: size cannot exceed Integer.MAX_VALUE!");
+            throw new ArithmeticException("Overflow: la dimensione non può superare Integer.MAX_VALUE!");
         }
 
         Data[] newArr = (Data[]) new Object[(int) newCap];
 
         if (arr != null && arr.length > 0) {
             int oldCap = arr.length;
-            // Usiamo Capacity() (ereditato) che è la dimensione logica
             int copyLength = Math.min((int)Capacity().ToLong(), (int) newCap);
 
-            // Srotola (unroll) il buffer circolare nel nuovo array lineare
             for (int i = 0; i < copyLength; i++) {
-                // Usa l'indice logico 'i' per calcolare quello fisico vecchio
                 int oldPhysIdx = (int) ((start + i) % oldCap);
                 newArr[i] = arr[oldPhysIdx];
             }
         }
 
         arr = newArr;
-        start = 0L; // Il nuovo array è lineare, quindi start torna a 0
+        start = 0L;
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Sequence                         */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Data GetAt(Natural position) throws IndexOutOfBoundsException {
-        long logIdx = ExcIfOutOfBound(position); // Indice logico
+        long logIdx = ExcIfOutOfBound(position);
         if (arr.length == 0) {
-            throw new IndexOutOfBoundsException("Cannot GetAt from an empty vector.");
+            throw new IndexOutOfBoundsException("Impossibile eseguire GetAt da un vettore vuoto.");
         }
-        // Calcola l'indice fisico
         int physIdx = (int) ((start + logIdx) % arr.length);
         return arr[physIdx];
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from MutableSequence                  */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void SetAt(Data element, Natural position) throws IndexOutOfBoundsException {
-        long logIdx = ExcIfOutOfBound(position); // Indice logico
+        long logIdx = ExcIfOutOfBound(position);
         if (arr.length == 0) {
-            throw new IndexOutOfBoundsException("Cannot SetAt in an empty vector.");
+            throw new IndexOutOfBoundsException("Impossibile eseguire SetAt in un vettore vuoto.");
         }
-        // Calcola l'indice fisico
         int physIdx = (int) ((start + logIdx) % arr.length);
         arr[physIdx] = element;
     }
 
-  /* ************************************************************************ */
-  /* Specific member functions of Vector                                      */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void ShiftLeft(Natural pos, Natural num) {
         if (pos.IsZero()) {
-            // Ottimizzazione O(1): muovi solo 'start'
             long shift = num.ToLong();
             if (shift <= 0 || arr.length == 0) return;
             start = (start + shift) % arr.length;
         } else {
-            // Shift di blocco: usa l'implementazione default O(N) ereditata
             super.ShiftLeft(pos, num);
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void ShiftRight(Natural pos, Natural num) {
         super.ShiftRight(pos, num);
     }
-
 }
