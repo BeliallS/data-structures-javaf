@@ -86,8 +86,8 @@ public class WStack<Data> implements Stack<Data>{
      * @throws java.util.NoSuchElementException se lo stack è vuoto (ereditato da RemoveFirst)
      */
     @Override
-    public Data Pop() {
-        return lst.FirstNRemove();
+    public void Pop() {
+        lst.RemoveFirst();
     }
 
     /**

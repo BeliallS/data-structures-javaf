@@ -99,17 +99,7 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
     @Override
     public void ShiftRight(Natural pos, Natural num) {
-        if (pos.IsZero()) {
-            // O(1) optimization: just move the 'start' pointer backward.
-            long shift = num.ToLong();
-            if (shift <= 0 || arr.length == 0) return;
-            // The addition of arr.length ensures the result is non-negative before the modulo.
-            this.start = (this.start - shift % arr.length + arr.length) % arr.length;
-        } else {
-            // For shifting a sub-section, the default O(N) logic is acceptable for now,
-            // as optimizing it further is complex.
-            super.ShiftRight(pos, num);
-        }
+        super.ShiftRight(pos, num);
     }
 
 }
