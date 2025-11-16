@@ -13,7 +13,7 @@ public interface Stack<Data> extends ClearableContainer, InsertableContainer<Dat
     /**
      * Rimuove l'elemento nella cima dello stack
      */
-  void Pop();
+  Data Pop();
 
     /**
      * Estrae e rimuove l'elemento nella cima dello stack

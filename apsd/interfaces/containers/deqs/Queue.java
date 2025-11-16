@@ -14,7 +14,7 @@ public interface Queue<Data> extends ClearableContainer, InsertableContainer<Dat
     /**
      * Rimuove l'elemento in testa alla coda.
      */
-    void Dequeue();
+    Data Dequeue();
 
     /**
      * @return l'elemento che era in testa e lo rimuove.
