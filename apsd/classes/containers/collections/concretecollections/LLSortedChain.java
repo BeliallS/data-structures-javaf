@@ -10,7 +10,11 @@ import apsd.classes.containers.collections.concretecollections.bases.LLNode;
 
 import java.util.Objects;
 
-/** Object: Concrete sorted chain implementation on linked-list. */
+/**
+ * Implementazione concreta di una catena ordinata basata su una lista concatenata.
+ *
+ * @param <Data> Il tipo di dati, che deve essere comparabile.
+ */
 public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChainBase<Data> implements SortedChain<Data> {
 
     public LLSortedChain(){}
@@ -28,10 +32,11 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return new LLSortedChain<>(size, head, tail);
     }
 
-  /* ************************************************************************ */
-  /* Specific member functions of LLSortedChain                               */
-  /* ************************************************************************ */
-
+    /**
+     * Trova il predecessore di un dato valore.
+     * @param dat Il valore di cui trovare il predecessore.
+     * @return Il nodo predecessore.
+     */
     protected LLNode<Data> PredFind(Data dat) {
         if (dat == null) return null;
         Box<LLNode<Data>> curr = headref;
@@ -97,38 +102,29 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return prdsucc;
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from InsertableContainer              */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean Insert(Data dat){
         if(dat == null) return false;
-        LLNode<Data> prd = PredFind(dat); // Trova il predecessore
+        LLNode<Data> prd = PredFind(dat);
         Box<LLNode<Data>> curr = (prd == null) ? headref : prd.GetNext();
         LLNode<Data> node = curr.Get();
 
-        // *** CORREZIONE: RIMOSSO il controllo duplicati (logica Set) ***
-        // if (node != null && node.Get() != null && Objects.equals(node.Get(), dat)) {
-        //     return false; // Il test NON vuole questo
-        // }
-
-        // Inserisci (anche se è un duplicato)
         LLNode<Data> newnode = new LLNode<>(dat, node);
         curr.Set(newnode);
         if (tailref.Get() == prd) {
             tailref.Set(newnode);
         }
 
-        // *** CORREZIONE 2: Bug Immutabilità (Size() -> size) ***
-        size.Increment();   // <-- Riga Corretta
+        size.Increment();
         return true;
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from RemovableContainer               */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean Remove(Data dat){
         if(dat == null) return false;
@@ -147,10 +143,9 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         }
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Sequence                         */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Natural Search(Data dat) {
         if (dat == null) return null;
@@ -171,10 +166,9 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return  null;
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from SortedSequence                   */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Natural SearchPredecessor(Data dat) {
         if (dat == null) return null;
@@ -196,6 +190,9 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return (num == -1) ? null : Natural.Of(num);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Natural SearchSuccessor(Data dat) {
         if (dat == null) return null;
@@ -218,21 +215,26 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return (num == size.ToLong()) ? null : Natural.Of(num);
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from OrderedSet                       */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Data Predecessor(Data dat){
         LLNode<Data> prd = PredFind(dat);
         return (prd == null) ? null : prd.Get();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void RemovePredecessor(Data dat) {
         PredecessorNRemove(dat);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Data PredecessorNRemove(Data dat){
         if(dat == null) return null;
@@ -249,67 +251,62 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
         return elem;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Data Successor(Data dat){
         if(dat == null) return null;
         LLNode<Data> prd = PredSuccFind(dat);
 
         if (prd == null) {
-            // 'dat' è più piccolo del primo elemento (o la lista è vuota)
-            // Il successore è il primo elemento.
             return headref.IsNull() ? null : headref.Get().Get();
         }
 
-        // Il successore è il nodo *dopo* prd
         Box<LLNode<Data>> nextBox = prd.GetNext();
         return nextBox.IsNull() ? null : nextBox.Get().Get();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void RemoveSuccessor(Data dat) {
-        // Segue lo stesso pattern di RemovePredecessor
         SuccessorNRemove(dat);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Data SuccessorNRemove(Data dat){
         if(dat == null) return null;
 
-        // 1. Trova l'ultimo nodo <= dat
         LLNode<Data> prd = PredSuccFind(dat);
 
-        // 2. Ottieni il riferimento (Box) al successore
-        //    Se prd è null, il successore è 'headref'
-        //    Altrimenti, è 'prd.GetNext()'
         Box<LLNode<Data>> curr = (prd == null) ? headref : prd.GetNext();
 
         if (curr.IsNull()) {
-            // Non c'è un successore (dat era >= tail)
             return null;
         }
 
-        // 3. Salva il nodo successore e i suoi dati
-        LLNode<Data> node = curr.Get(); // Il nodo successore da rimuovere
-        Data elem = node.Get();       // I dati da restituire
+        LLNode<Data> node = curr.Get();
+        Data elem = node.Get();
 
-        // 4. Sgancia il nodo (modifica headref o prd.GetNext())
         curr.Set(node.GetNext().Get());
 
-        // 5. Aggiorna 'tailref' se abbiamo rimosso la coda
         if (tailref.Get() == node) {
-            tailref.Set(prd); // Il nuovo tail è 'prd'
+            tailref.Set(prd);
         }
 
-        // 6. Aggiorna la dimensione (usando il campo mutabile, come in Remove)
         size.Decrement();
 
         return elem;
     }
 
-  /* ************************************************************************ */
-  /* Override specific member functions from Chain                            */
-  /* ************************************************************************ */
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean InsertIfAbsent(Data dat){
         if(dat == null) return false;
@@ -328,6 +325,10 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
             return true;
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void RemoveOccurrences(Data dat){
         if(dat == null) return;
@@ -345,5 +346,4 @@ public class LLSortedChain<Data extends Comparable<? super Data>> extends LLChai
             node = curr.Get();
         }
     }
-
 }
