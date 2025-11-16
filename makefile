@@ -3,7 +3,6 @@ JavaC  = javac
 JavaVM = java
 JUnitC = ./zapsdtest/zjunit/junit-platform-console-standalone-1.12.1.jar
 JUnitL = ./zapsdtest/zjunit/*
-OutDir = out/
 
 # Source files
 MainSrc := Main.java
@@ -11,9 +10,9 @@ APSDSrc := $(shell find apsd -name "*.java")
 TestSrc := $(shell find zapsdtest -name "*.java")
 
 # Class files
-MainCls := $(patsubst %.java,$(OutDir)%.class,$(MainSrc))
-APSDCls := $(patsubst %.java,$(OutDir)%.class,$(APSDSrc))
-TestCls := $(patsubst %.java,$(OutDir)%.class,$(TestSrc))
+MainCls := $(MainSrc:.java=.class)
+APSDCls := $(APSDSrc:.java=.class)
+TestCls := $(TestSrc:.java=.class)
 
 # Phony targets
 .PHONY: all main run test runtest clean
@@ -27,7 +26,7 @@ main: $(MainCls) $(APSDCls)
 
 # Execute main
 run: main
-	$(JavaVM) -cp $(OutDir) Main
+	$(JavaVM) -cp . Main
 
 # Compile tests and apsd sources
 test: $(TestCls) $(APSDCls)
@@ -36,18 +35,18 @@ test: $(TestCls) $(APSDCls)
 # Execute JUnit tests
 runtest: test
 	$(JavaVM) -jar $(JUnitC) execute --scan-class-path --details tree \
-		--class-path $(OutDir)
+		--class-path .
 
 # Build groups with a single javac invocation
 $(MainCls): $(MainSrc) $(APSDCls)
-	$(JavaC) -d $(OutDir) -cp $(OutDir) $(MainSrc)
+	$(JavaC) -cp . $(MainSrc)
 
 $(APSDCls): $(APSDSrc)
-	$(JavaC) -d $(OutDir) -cp $(OutDir) $(APSDSrc)
+	$(JavaC) -cp . $(APSDSrc)
 
 $(TestCls): $(TestSrc) $(APSDCls)
-	$(JavaC) -d $(OutDir) -cp "$(OutDir):$(JUnitL)" $(TestSrc)
+	$(JavaC) -cp .:$(JUnitL) $(TestSrc)
 
 # Cleaning
 clean:
-	rm -rf $(OutDir)
+	clear; find . -name "*.class" -type f -exec rm -v {} \;

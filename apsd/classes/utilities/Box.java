@@ -4,63 +4,78 @@ import apsd.interfaces.traits.MutableReference;
 import java.util.Objects;
 
 /**
- * Un contenitore mutabile per un singolo valore di tipo {@code Data}.
- * Utile per simulare il comportamento di un puntatore o di un riferimento,
- * consentendo di passare oggetti per riferimento e di modificarne il contenuto.
+ * Object: Represents a mutable box for a single value of type Data.
+ * It can be used to simulate a C++ reference in Java.
  */
 public class Box<Data> implements MutableReference<Data> {
 
-  /** Il valore interno memorizzato in questo Box. */
+  /** The internal value stored in this Box. */
   protected Data dat = null;
 
   /**
-   * Costruisce un Box vuoto (contenente {@code null}).
+   * Default constructor.
+   * @throws NoSuchFieldError never — this method is guaranteed not to throw any exception.
    */
   public Box() {}
 
   /**
-   * Costruisce un Box contenente il valore specificato.
-   * @param dat Il valore da memorizzare.
+   * Constructs a Box containing the specified value.
+   * @param dat The value to store.
+   * @throws NoSuchFieldError never — this method is guaranteed not to throw any exception.
    */
   public Box(Data dat) {
     this.dat = dat;
   }
 
   /**
-   * Costruttore di copia.
-   * @param box Il Box da cui copiare il valore; non deve essere {@code null}.
-   * @throws NullPointerException se {@code box} è {@code null}.
+   * Copy constructor.
+   * @param box The Box to copy; it must be non-null.
+   * @throws NullPointerException if {@code box} is null.
    */
   public Box(Box<Data> box) throws NullPointerException {
-    if (box == null) { throw new NullPointerException("Il Box di origine non può essere null!"); }
+    if (box == null) { throw new NullPointerException("Box cannot be null!"); }
     this.dat = box.dat;
   }
 
   /**
-   * Assegna il valore di un altro Box a questo.
-   * @param box Il Box da cui copiare il valore; non deve essere {@code null}.
-   * @throws NullPointerException se {@code box} è {@code null}.
+   * Assignment method.
+   * @param box The Box to copy; it must be non-null.
+   * @throws NullPointerException if {@code box} is null.
    */
   public void Assign(Box<Data> box) throws NullPointerException {
-    if (box == null) { throw new NullPointerException("Il Box di origine non può essere null!"); }
+    if (box == null) { throw new NullPointerException("Box cannot be null!"); }
     this.dat = box.dat;
   }
 
+  /* ************************************************************************ */
+  /* Override specific member functions from Reference                        */
+  /* ************************************************************************ */
+
   /**
-   * {@inheritDoc}
+   * @return The value stored in this Box.
+   * @throws NoSuchFieldError never — this method is guaranteed not to throw any exception.
    */
   @Override
   public Data Get() {
     return dat;
   }
 
+  /* ************************************************************************ */
+  /* Override specific member functions from MutableReference                 */
+  /* ************************************************************************ */
+
   /**
-   * {@inheritDoc}
+   * @param dat The new value to store in this box.
+   * @throws NoSuchFieldError never — this method is guaranteed not to throw any exception.
    */
   @Override
   public void Set(Data dat) {
     this.dat = dat;
   }
+
+  /* ************************************************************************ */
+  /* Override specific member functions from Object                           */
+  /* ************************************************************************ */
 
   @Override
   public int hashCode() {
