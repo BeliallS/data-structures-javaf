@@ -86,8 +86,8 @@ public class WQueue<Data> implements Queue<Data> {
      * @throws java.util.NoSuchElementException se la coda è vuota
      */
     @Override
-    public void Dequeue() {
-        lst.RemoveFirst();
+    public Data Dequeue() {
+        return lst.FirstNRemove();
     }
 
     /**
