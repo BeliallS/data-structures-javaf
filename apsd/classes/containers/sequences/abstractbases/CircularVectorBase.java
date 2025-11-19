@@ -4,11 +4,7 @@ import apsd.classes.containers.sequences.Vector;
 import apsd.classes.utilities.Natural;
 import apsd.interfaces.containers.base.TraversableContainer;
 
-/**
- * Classe base astratta per un vettore circolare a dimensione fissa (statico).
- *
- * @param <Data> Il tipo di dati memorizzati nel vettore.
- */
+/** Object: Abstract (static) circular vector base implementation. */
 abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
     protected long start = 0L;
@@ -23,95 +19,109 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
         start = 0L;
     }
 
-    /**
-     * Rialloca il vettore con una nuova capacità.
-     * <p>
-     * Questo metodo gestisce la complessità della copia degli elementi da un buffer
-     * circolare a un nuovo array lineare. Gli elementi vengono "srotolati"
-     * dalla loro disposizione circolare e copiati in modo lineare nel nuovo array.
-     *
-     * @param newsize La nuova capacità del vettore.
-     * @throws ArithmeticException se la nuova dimensione supera Integer.MAX_VALUE.
-     */
+    /* ************************************************************************ */
+  /* Override specific member functions from ReallocableContainer             */
+  /* ************************************************************************ */
+
     @Override
     @SuppressWarnings("unchecked")
     public void Realloc(Natural newsize) {
         long newCap = newsize.ToLong();
         if (newCap >= Integer.MAX_VALUE) {
-            throw new ArithmeticException("Overflow: la dimensione non può superare Integer.MAX_VALUE!");
+            throw new ArithmeticException("Overflow: size cannot exceed Integer.MAX_VALUE!");
         }
 
         Data[] newArr = (Data[]) new Object[(int) newCap];
 
         if (arr != null && arr.length > 0) {
             int oldCap = arr.length;
+            // Usiamo Capacity() (ereditato) che è la dimensione logica
             int copyLength = Math.min((int)Capacity().ToLong(), (int) newCap);
 
+            // Srotola (unroll) il buffer circolare nel nuovo array lineare
             for (int i = 0; i < copyLength; i++) {
+                // Usa l'indice logico 'i' per calcolare quello fisico vecchio
                 int oldPhysIdx = (int) ((start + i) % oldCap);
                 newArr[i] = arr[oldPhysIdx];
             }
         }
 
         arr = newArr;
-        start = 0L;
+        start = 0L; // Il nuovo array è lineare, quindi start torna a 0
     }
 
-    /**
-     * {@inheritDoc}
-     */
+  /* ************************************************************************ */
+  /* Override specific member functions from Sequence                         */
+  /* ************************************************************************ */
+
     @Override
     public Data GetAt(Natural position) throws IndexOutOfBoundsException {
-        long logIdx = ExcIfOutOfBound(position);
+        long logIdx = ExcIfOutOfBound(position); // Indice logico
         if (arr.length == 0) {
-            throw new IndexOutOfBoundsException("Impossibile eseguire GetAt da un vettore vuoto.");
+            throw new IndexOutOfBoundsException("Cannot GetAt from an empty vector.");
         }
+        // Calcola l'indice fisico
         int physIdx = (int) ((start + logIdx) % arr.length);
         return arr[physIdx];
     }
 
-    /**
-     * {@inheritDoc}
-     */
+  /* ************************************************************************ */
+  /* Override specific member functions from MutableSequence                  */
+  /* ************************************************************************ */
+
     @Override
     public void SetAt(Data element, Natural position) throws IndexOutOfBoundsException {
-        long logIdx = ExcIfOutOfBound(position);
+        long logIdx = ExcIfOutOfBound(position); // Indice logico
         if (arr.length == 0) {
-            throw new IndexOutOfBoundsException("Impossibile eseguire SetAt in un vettore vuoto.");
+            throw new IndexOutOfBoundsException("Cannot SetAt in an empty vector.");
         }
+        // Calcola l'indice fisico
         int physIdx = (int) ((start + logIdx) % arr.length);
         arr[physIdx] = element;
     }
 
-    /**
-     * {@inheritDoc}
-     */
+  /* ************************************************************************ */
+  /* Specific member functions of Vector                                      */
+  /* ************************************************************************ */
+
+    @Override
+    public void ShiftRight(Natural pos, Natural num) {
+        if (pos.IsZero()) {
+            long shift = num.ToLong();
+            if (shift <= 0 || arr.length == 0) return;
+
+            int realShift = (int) (shift % arr.length);
+
+            // 1. Move the pointer backward
+            this.start = (this.start - realShift + arr.length) % arr.length;
+
+            // 2. NULLIFY the new "empty" space at the front
+            for (int i = 0; i < realShift; i++) {
+                arr[(int) ((this.start + i) % arr.length)] = null;
+            }
+        } else {
+            super.ShiftRight(pos, num);
+        }
+    }
+
     @Override
     public void ShiftLeft(Natural pos, Natural num) {
         if (pos.IsZero()) {
             long shift = num.ToLong();
             if (shift <= 0 || arr.length == 0) return;
-            start = (start + shift) % arr.length;
+
+            int realShift = (int) (shift % arr.length);
+
+            // 1. NULLIFY the data we are about to "drop" (Prevent Memory Leaks)
+            for (int i = 0; i < realShift; i++) {
+                arr[(int) ((this.start + i) % arr.length)] = null;
+            }
+
+            // 2. Move the pointer forward
+            this.start = (this.start + realShift) % arr.length;
         } else {
             super.ShiftLeft(pos, num);
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void ShiftRight(Natural pos, Natural num) {
-        if (pos.IsZero()) {
-            // O(1) optimization: just move the 'start' pointer backward.
-            long shift = num.ToLong();
-            if (shift <= 0 || arr.length == 0) return;
-            // The addition of arr.length ensures the result is non-negative before the modulo.
-            this.start = (this.start - shift % arr.length + arr.length) % arr.length;
-        } else {
-            // For shifting a sub-section, the default O(N) logic is acceptable for now,
-            // as optimizing it further is complex.
-            super.ShiftRight(pos, num);
-        }
-    }
 }

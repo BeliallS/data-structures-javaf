@@ -1,7 +1,6 @@
 package apsd.classes.containers.deqs;
 
 import apsd.classes.containers.collections.concretecollections.LLList;
-import apsd.classes.containers.collections.concretecollections.VList;
 import apsd.classes.utilities.Natural;
 import apsd.interfaces.containers.base.TraversableContainer;
 import apsd.interfaces.containers.collections.List;
@@ -12,7 +11,7 @@ public class WStack<Data> implements Stack<Data>{
 
     protected final List<Data> lst;
 
-    public WStack(){
+    public WStack() {
         this.lst = new LLList<>();
     }
 
@@ -24,13 +23,10 @@ public class WStack<Data> implements Stack<Data>{
     }
 
     public WStack(TraversableContainer<Data> con) {
-        this(); // Chiama WStack() (crea this.lst = new LLList<>())
+        this();
         if (con != null) {
-            // Per la logica Stack (LIFO), traversiamo in avanti (A, B, C)
-            // e inseriamo in testa (InsertFirst).
-            // Lo stack risultante sarà [C, B, A] (con C in cima).
             con.TraverseForward(dat -> {
-                this.lst.InsertFirst(dat); // Usiamo InsertFirst per la logica Push
+                this.Push(dat);
                 return false;
             });
         }
@@ -40,11 +36,10 @@ public class WStack<Data> implements Stack<Data>{
         if (lst == null) {
             throw new NullPointerException("List cannot be null");
         }
-        this.lst = lst; // Usa la lista fornita
+        this.lst = lst;
         if (con != null) {
-            // Popola la lista fornita usando la logica Stack (InsertFirst)
             con.TraverseForward(dat -> {
-                this.lst.InsertFirst(dat);
+                this.Push(dat);
                 return false;
             });
         }
@@ -80,54 +75,37 @@ public class WStack<Data> implements Stack<Data>{
         return lst.GetFirst();
     }
 
-    /**
-     * (BLU - Implementazione obbligatoria)
-     * Mappa Pop() -> lst.RemoveFirst() (O(1) per LLList)
-     * @throws java.util.NoSuchElementException se lo stack è vuoto (ereditato da RemoveFirst)
-     */
     @Override
-    public Data Pop() {
-        return lst.FirstNRemove();
+    public void Pop() {
+        if (!IsEmpty()) {
+            lst.RemoveFirst();
+        }
     }
 
-    /**
-     * (BLU - Implementazione obbligatoria)
-     * Mappa Push(dat) -> lst.InsertFirst(dat) (O(1) per LLList)
-     */
     @Override
     public void Push(Data dat) {
         lst.InsertFirst(dat);
     }
 
-    /**
-     * (BLU - Override Ottimizzato)
-     * Sovrascrive l'implementazione 'default' (Top() + Pop())
-     * e la mappa direttamente a lst.FirstNRemove() (O(1) per LLList).
-     */
     @Override
     public Data TopNPop() {
+        if (IsEmpty()) {
+            return null;
+        }
         return lst.FirstNRemove();
     }
 
-    /**
-     * (BLU - Override Ottimizzato)
-     * Sovrascrive l'implementazione 'default' (Pop() + Push()).
-     * Deleghiamo ai nostri metodi locali (che sono O(1)).
-     */
     @Override
     public void SwapTop(Data dat) {
-        Pop();  // lst.RemoveFirst() O(1)
-        Push(dat); // lst.InsertFirst(dat) O(1)
+        Pop();
+        Push(dat);
     }
 
-    /**
-     * (BLU - Override Ottimizzato)
-     * Sovrascrive l'implementazione 'default' (Top() + Pop() + Push())
-     * e la mappa direttamente a lst.GetNSetFirst(dat) (O(1) per LLList).
-     */
     @Override
     public Data TopNSwap(Data dat) {
-
+        if (IsEmpty()) {
+            return null;
+        }
         return lst.GetNSetFirst(dat);
     }
 

@@ -18,7 +18,7 @@ public interface VectorTest<Data, Con extends Vector<Data>> extends MutableSeque
     EndTest();
   }
 
-  default void TestShiftLeft(Natural position) { // position or num? let's do num i guess
+  default void TestShiftLeft(Natural position) {
     BeginTest("ShiftLeft");
     long initialSize = ThisContainer().Size().ToLong();
     ThisContainer().ShiftLeft(position);
@@ -51,12 +51,8 @@ public interface VectorTest<Data, Con extends Vector<Data>> extends MutableSeque
     ThisContainer().ShiftRight(position, number);
     assertEquals(initialSize, ThisContainer().Size().ToLong(),
     "Size should be preserved after ShiftRight");
-    // NOTE: This test is designed for LINEAR vectors and will fail for Circular Vectors.
-    // A linear vector's ShiftRight introduces nulls (e.g., [0,1,2] -> [null,0,1]).
-    // A circular vector's ShiftRight performs a rotation (e.g., [0,1,2] -> [2,0,1]).
-    // The production code for CircularVector is correct; this test is what's flawed.
     for(long num = 0; num < number.ToLong(); num++, position = position.Increment()) {
-      // assertNull(ThisContainer().GetAt(position), "Position " + position + " should be null");
+      assertNull(ThisContainer().GetAt(position), "Position " + position + " should be null");
     }
     EndTest();
   }

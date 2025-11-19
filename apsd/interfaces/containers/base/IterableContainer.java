@@ -8,43 +8,46 @@ import apsd.interfaces.traits.Predicate;
 public interface IterableContainer<Data> extends TraversableContainer<Data>{
 
     /**
-     * @return un iteratore per l'attraversamento in avanti.
+     * @return un iteratore per l'attraversamento in avanti
      */
     ForwardIterator<Data> FIterator();
 
     /**
-     * @return un iteratore per l'attraversamento all'indietro.
+     * @return un iteratore per l'attraversamento all'indietro
      */
     BackwardIterator<Data> BIterator();
 
     /**
-     * Confronta questo contenitore con un altro per l'uguaglianza.
-     * @param other il contenitore con cui confrontare.
+     * Confronta questo contenitore con un altro per l'uguaglianza
+     * @param other il contenitore con cui confrontare
      * @return true se i contenitori hanno la stessa dimensione e gli stessi elementi
-     * nello stesso ordine, false altrimenti.
+     * nello stesso ordine, false altrimenti
      */
     default boolean IsEqual(IterableContainer<Data> other) {
-        if (other == null) {
+        if (other == null) { // Null check
             return false;
         }
 
-        if (!this.Size().equals(other.Size())) {
+        if (!this.Size().equals(other.Size())) { // Same size check
             return false;
         }
 
+        // Iterazione su entrambi contenitori in contemporanea
         ForwardIterator<Data> thisIter = this.FIterator();
         ForwardIterator<Data> otherIter = other.FIterator();
 
+        // Iterazione finche' thisIter ha elementi
         while (thisIter.IsValid()) {
+            // Dati da entrambi
             Data d1 = thisIter.DataNNext();
             Data d2 = otherIter.DataNNext();
 
-            // Controllo null-safe
+            // Controllo null-safe (entrambi null)
             if (!(d1 == null ? d2 == null : d1.equals(d2))) {
-                return false;
+                return false; // Mismatch
             }
         }
-        return true;
+        return true; // Tutti gli elementi corrispondono
     }
 
 
@@ -53,17 +56,21 @@ public interface IterableContainer<Data> extends TraversableContainer<Data>{
   /* ************************************************************************ */
 
     /**
-     * Implementa TraverseForward() usando il nuovo metodo NERO (FIterator).
+     * Implementa l'attraversamento in avanti usando il nuovo metodo {@link #FIterator()}.
+     * @param fun La funzione da applicare a ogni elemento
+     * @return true se l'attraversamento è stato interrotto (il predicato ha restituito true), false altrimenti.
      */
     @Override
     default boolean TraverseForward(Predicate<Data> fun) {
-        if (fun == null) {
+        if (fun == null) { // Null check
             return false;
         }
 
         ForwardIterator<Data> iter = FIterator();
+
+        //Iter finche ci sono elementi
         while (iter.IsValid()) {
-            if (fun.Apply(iter.DataNNext())) {
+            if (fun.Apply(iter.DataNNext())) { // Applica la funzione al dato, e avanza l'iteratore
                 return true; // Attraversamento interrotto
             }
         }
@@ -71,19 +78,21 @@ public interface IterableContainer<Data> extends TraversableContainer<Data>{
     }
 
     /**
-     * (BLU -> trasformato in VERDE/default)
-     * Implementa TraverseBackward() usando il nuovo metodo NERO (BIterator).
+     * Implementa l'attraversamento all'indietro usando il nuovo metodo {@link #BIterator()}.
+     * @param fun La funzione da applicare a ogni elemento
+     * @return true se l'attraversamento è stato interrotto (il predicato ha restituito true), false altrimenti.
      */
     @Override
     default boolean TraverseBackward(Predicate<Data> fun) {
-        if (fun == null) {
+        if (fun == null) { // Null  check
             return false;
         }
 
         BackwardIterator<Data> iter = BIterator();
+
+        // Iter finche ci sono elementi
         while (iter.IsValid()) {
-            // Usiamo DataNPrev() che ottiene il dato corrente E sposta l'iteratore
-            if (fun.Apply(iter.DataNPrev())) {
+            if (fun.Apply(iter.DataNPrev())) { // Applica la funzione al dato, e avanza l'iteratore
                 return true; // Attraversamento interrotto
             }
         }

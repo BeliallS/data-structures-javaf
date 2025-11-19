@@ -86,24 +86,17 @@ public class WQueue<Data> implements Queue<Data> {
      * @throws java.util.NoSuchElementException se la coda è vuota
      */
     @Override
-    public Data Dequeue() {
-        return lst.FirstNRemove();
+    public void Dequeue() {
+        if (!IsEmpty()) {
+            lst.RemoveFirst();
+        }
     }
 
-    /**
-     * (BLU - Implementazione obbligatoria)
-     * Mappa Enqueue(dat) -> lst.InsertLast(dat) (O(1) per LLList)
-     */
     @Override
     public void Enqueue(Data dat) {
         lst.InsertLast(dat);
     }
 
-    /**
-     * (BLU - Override Ottimizzato)
-     * Sovrascrive l'implementazione 'default' (Head() + Dequeue())
-     * e la mappa direttamente a lst.FirstNRemove() (O(1) per LLList).
-     */
     @Override
     public Data HeadNDequeue() {
         return lst.FirstNRemove();

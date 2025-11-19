@@ -10,15 +10,19 @@ public interface OrderedSet<Data extends Comparable<? super Data>> extends Set<D
 
     /**
      * Trova il minimo
+     *
+     * @return l'elemento minimo
+     * @throws NoSuchElementException se il set è vuoto
      */
     default Data Min() throws NoSuchElementException {
-        if (IsEmpty()) {
+        if (IsEmpty()) { // Controllo se e' vuoto
             throw new NoSuchElementException("OrderedSet is empty");
         }
-        final Box<Data> min = new Box<>(null);
+        final Box<Data> min = new Box<>(null); // TF, Effectively final, etc
         TraverseForward(dat -> {
+            // Confronta l'elemento corrente 'dat' con il minimo trovato finora
             if (min.Get() == null || dat.compareTo(min.Get()) < 0) {
-                min.Set(dat);
+                min.Set(dat); // Trovato un nuovo minimo
             }
             return false; // Continua (tf si interrompe in true)
         });
@@ -26,14 +30,18 @@ public interface OrderedSet<Data extends Comparable<? super Data>> extends Set<D
     }
 
     /**
-     * Rimuove il minimo
+     * Rimuove il minimo usando Min() e remove
+     * @throws NoSuchElementException se il set è vuoto
      */
     default void RemoveMin() throws NoSuchElementException {
-        Remove(Min());
+        Remove(Min()); // min restituisce i
     }
 
     /**
-     * Trova e rimuove il minimo
+     * Rimuove il minimo e return del minimo
+     *
+     * @return l'elemento minimo che è stato rimosso
+     * @throws NoSuchElementException se il set è vuoto
      */
     default Data MinNRemove() throws NoSuchElementException {
         Data min = Min();

@@ -273,28 +273,48 @@ abstract public class LLChainBase<Data> implements Chain<Data> {
   /* ************************************************************************ */
 
     @Override
-    public Sequence<Data>  SubSequence(Natural from, Natural to){
+    public Sequence<Data> SubSequence(Natural from, Natural to) {
         long f = from.ToLong();
         long t = to.ToLong();
-        if(f > t || t >= size.ToLong()) return NewChain(0L, null, null);
+        long sizeLong = Size().ToLong(); // Ottimizzazione: leggi size una volta sola
+
+        // 1. Controllo limiti conforme al Test (restituisce null)
+        if (f > t || t >= sizeLong || f < 0) {
+            return null; // Deve essere null per passare 'assertNull' nel test edgeCase
+        }
 
         final Box<Long> idx = new Box<>(0L);
         final Box<LLNode<Data>> headlst = new Box<>();
         final Box<LLNode<Data>> taillst = new Box<>();
 
         TraverseForward(dat -> {
-            if(idx.Get() > t) return true;
-            LLNode<Data> node = new LLNode<>(dat);
-            if(idx.Get() == f){
-                headlst.Set(node);
-            } else if (idx.Get() > f){
-                taillst.Get().SetNext(node);
+            long currentIdx = idx.Get();
+
+            // A. Caso Stop: Abbiamo superato l'indice 'to', fermiamo la traversata.
+            if (currentIdx > t) return true;
+
+            // B. Caso "Siamo nel range [from, to]"
+            if (currentIdx >= f) {
+                LLNode<Data> node = new LLNode<>(dat); // Copia del nodo
+
+                if (headlst.Get() == null) {
+                    // È il PRIMO elemento della sottosequenza (idx == f)
+                    headlst.Set(node);
+                    taillst.Set(node); // Inizializziamo anche la coda!
+                } else {
+                    // Sono elementi successivi
+                    taillst.Get().SetNext(node); // 1. Collega il vecchio al nuovo
+                    taillst.Set(node);           // 2. Sposta il puntatore coda sul nuovo
+                }
             }
 
-            taillst.Get().SetNext(node);
-            idx.Set(idx.Get()+1);
+            // C. Incrementa indice e continua
+            idx.Set(currentIdx + 1);
             return false;
         });
+
+        // Restituisce la nuova catena usando il costruttore protetto (NewChain)
+        // La dimensione è matematicamente (to - from + 1)
         return NewChain(t - f + 1, headlst.Get(), taillst.Get());
     }
 

@@ -11,28 +11,29 @@ public interface TraversableContainer<Data> extends MembershipContainer<Data>{
 
     /**
      * Attraversa il contenitore in avanti
-     * @param fun Il predicato da applicare. Se 'fun' ritorna 'true', l'attraversamento si interrompe
+     * @param fun La funzione da applicare. Se 'fun' ritorna 'true', l'attraversamento si interrompe
      * @return 'true' se l'attraversamento è stato interrotto, 'false' altrimenti
      */
     boolean TraverseForward(Predicate<Data> fun);
 
     /**
      * Attraversa il contenitore all'indietro
-     * @param fun Il predicato da applicare. Se 'fun' ritorna 'true', l'attraversamento si interrompe
+     * @param fun La funzione da applicare. Se 'fun' ritorna 'true', l'attraversamento si interrompe
      * @return 'true' se l'attraversamento è stato interrotto, 'false' altrimenti
      */
     boolean TraverseBackward(Predicate<Data> fun);
 
     /**
-     * Applica un accumulatore a tutti gli elementi in ordine in avanti (Fold/Reduce).
-     * @param fun La funzione accumulatore.
-     * @param ini Il valore iniziale dell'accumulatore.
-     * @return Il valore finale accumulato.
+     * Applica un accumulatore a tutti gli elementi in ordine in avanti (Fold/Reduce)
+     * @param fun La funzione accumulatore
+     * @param ini Il valore iniziale dell'accumulatore
+     * @return Il valore finale accumulato
      */
     default <Acc> Acc FoldForward(Accumulator<Data, Acc> fun, Acc ini) {
-        final Box<Acc> acc = new Box<>(ini);
-        if (fun != null) {
+        final Box<Acc> acc = new Box<>(ini); // Lambda, TF, Effectively final
+        if (fun != null) { // Null Check
             TraverseForward(dat -> {
+                // Aggiornamento della box ad ogni passo
                 acc.Set(fun.Apply(dat, acc.Get()));
                 return false; // Continua a traversare
             });
@@ -47,11 +48,12 @@ public interface TraversableContainer<Data> extends MembershipContainer<Data>{
      * @return Il valore finale accumulato
      */
     default <Acc> Acc FoldBackward(Accumulator<Data, Acc> fun, Acc ini) {
-        final Box<Acc> acc = new Box<>(ini);
-        if (fun != null) {
+        final Box<Acc> acc = new Box<>(ini); // Lambda, TF, Effectively final
+        if (fun != null) { // Null Check
             TraverseBackward(dat -> {
+                // Aggiornamento della box ad ogni passo
                 acc.Set(fun.Apply(dat, acc.Get()));
-                return false;
+                return false; // Continua a traversare
             });
         }
         return acc.Get();
@@ -68,12 +70,13 @@ public interface TraversableContainer<Data> extends MembershipContainer<Data>{
     @Override
     default Natural Size() {
         final MutableNatural count = new MutableNatural(0L);
-        TraverseForward(dat -> {
-            count.Increment();
-            return false;
-        });
 
-        return count.ToNatural();
+        // Attraversamento
+        TraverseForward(dat -> {
+            count.Increment(); // ++ contatore
+            return false;  // Continua TF
+        });
+        return count.ToNatural(); // MutableNatural to Natural
     }
 
   /* ************************************************************************ */
@@ -87,11 +90,10 @@ public interface TraversableContainer<Data> extends MembershipContainer<Data>{
      */
     @Override
     default boolean Exists(Data dat) {
-        return TraverseForward(element -> { // true se trova qualcosa, false se no
-            if (dat == null) {
-
+        return TraverseForward(element -> { // true se trova qualcosa (si interrompe), false se no
+            if (dat == null) { // Null check
                 return (element == null);
-            } else {
+            } else { // Controllo
                 return dat.equals(element);
             }
         });

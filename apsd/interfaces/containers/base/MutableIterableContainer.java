@@ -7,19 +7,16 @@ import apsd.interfaces.containers.iterators.MutableForwardIterator;
 public interface MutableIterableContainer<Data> extends IterableContainer<Data>{
 
     /**
-     * @return un iteratore mutabile in avanti.
-     * (Override covariante di FIterator() da IterableContainer)
+     * @return un iteratore mutabile in avanti
      */
     @Override
-    MutableForwardIterator<Data> FIterator(); // ****
+    MutableForwardIterator<Data> FIterator();
 
     /**
      * @return un iteratore mutabile all'indietro.
      */
     @Override
-    MutableBackwardIterator<Data> BIterator(); // ****
+    MutableBackwardIterator<Data> BIterator();
 
-
-  // ...
 
 }

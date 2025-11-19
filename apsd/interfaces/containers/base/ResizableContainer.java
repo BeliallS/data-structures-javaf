@@ -22,12 +22,12 @@ public interface ResizableContainer extends ReallocableContainer{
 
     /**
      * Riduce il contenitore rimuovendo 'n' elementi
-     * @param n il numero di elementi da rimuovere.
+     * @param n il numero di elementi da rimuovere
      */
     void Reduce(Natural n);
 
     /**
-     * Riduce il contenitore rimuovendo 1 elemento.
+     * Riduce il contenitore rimuovendo 1 elemento
      */
     default void Reduce() {
         Reduce(Natural.ONE);
@@ -37,30 +37,45 @@ public interface ResizableContainer extends ReallocableContainer{
   /* Override specific member functions from Container                        */
   /* ************************************************************************ */
 
-  @Override
-  Natural Size();
+    @Override
+    Natural Size(); // Rendiamo abstract
 
   /* ************************************************************************ */
   /* Override specific member functions from ReallocableContainer             */
   /* ************************************************************************ */
 
+    /**
+     * Override di "Grow()" di {@link ReallocableContainer} con THRESHOLD_FACTOR
+     *
+     * @param num il numero di nuovi elementi per cui fare spazio
+     */
     @Override
     default void Grow(Natural num) {
+        long currentCapacity = Capacity().ToLong();
         long newRequiredSize = Size().ToLong() + num.ToLong();
 
-        if (Capacity().ToLong() < Math.round(newRequiredSize * THRESHOLD_FACTOR)) {
+        // Calcola il limite di capacità usando Math.ceil() per arrotondare sempre per eccesso
+        long thresholdCapacity = (long) Math.ceil(newRequiredSize * THRESHOLD_FACTOR);
+
+        // Controlla se la capacità fisica attuale è insufficiente rispetto alla soglia calcolata
+        if (currentCapacity < thresholdCapacity) {
+            // Se siamo al di sotto della soglia, chiamiamo la crescita effettiva (super.Grow)
             ReallocableContainer.super.Grow(num);
         }
     }
 
-    /**
-     * Override di Shink aggiungendo THRESHOLD_FACTOR all'equazione
-     */
     @Override
     default void Shrink() {
-        if ((long) (THRESHOLD_FACTOR * SHRINK_FACTOR * Size().ToLong()) <= Capacity().ToLong()) {
+        long currentCapacity = Capacity().ToLong();
+        long currentSize = Size().ToLong();
+
+        long minCapacityRequired = (long) Math.ceil(currentSize / THRESHOLD_FACTOR);
+
+        // Condizione: Se la capacità attuale è significativamente superiore al necessario,
+        // allora chiamiamo la riduzione.
+        if (currentCapacity > minCapacityRequired) {
+            // La capacità è troppo grande rispetto alla dimensione, deleghiamo la riduzione.
             ReallocableContainer.super.Shrink();
         }
     }
-
 }

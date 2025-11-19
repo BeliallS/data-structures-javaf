@@ -6,12 +6,12 @@ import apsd.classes.utilities.Natural;
 public interface Container {
 
     /**
-     * @return Il numero di elementi nel contenitore (valore non negativo, metodo implementato in altre classi).
+     * @return Il numero di elementi nel contenitore (valore non negativo, metodo implementato in altre classi)
      */
     Natural Size();
 
     /**
-     * @return true se il contenitore è vuoto (Size() == 0), false altrimenti.
+     * @return true se il contenitore è vuoto (Size() == 0), false altrimenti
      */
     default boolean IsEmpty() {
         return (Size().IsZero());

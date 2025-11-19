@@ -4,9 +4,9 @@ package apsd.interfaces.containers.base;
 public interface MembershipContainer<Data> extends Container{
 
     /**
-     * Verifica se un dato è presente nel contenitore.
-     * @param dat il dato da cercare.
-     * @return true se il dato è presente, false altrimenti.
+     * Verifica se un dato è presente nel contenitore
+     * @param dat il dato da cercare
+     * @return true se il dato è presente, false altrimenti
      */
     boolean Exists(Data dat);
 

@@ -17,22 +17,18 @@ public class VList<Data> extends VChainBase<Data>  implements List<Data>{
         super(new apsd.classes.containers.sequences.DynVector<>());
     }
 
-    public VList(TraversableContainer<Data> con) {
-        this(); // Chiama il costruttore di default (crea vec)
-        if (con != null) {
-            // L'interfaccia List implementa Insert(dat) (BLU)
-            // mappandolo a InsertAt(dat, Size()).
-            // InsertAt() è ancora astratto (NERO), quindi
-            // questo funzionerà solo quando implementeremo InsertAt.
-            con.TraverseForward(dat -> {
-                this.Insert(dat); // Delega a List.super.Insert(dat)
-                return false; // Continua
-            });
-        }
-    }
-
     protected VList(DynVector<Data> vec){
         super(vec);
+    }
+
+    public VList(TraversableContainer<Data> con) {
+        this();
+        if (con != null) {
+            con.TraverseForward(dat -> {
+                this.Insert(dat);
+                return false;
+            });
+        }
     }
 
     @Override

@@ -11,16 +11,16 @@ import apsd.interfaces.traits.Predicate;
 public interface Collection<Data> extends ClearableContainer, InsertableContainer<Data>, RemovableContainer<Data>, IterableContainer<Data>{
 
     /**
-     * Rimuove dalla collezione tutti gli elementi che non soddisfano il predicato
-     * @param fun Il predicato da applicare
+     * Rimuove dalla collezione tutti gli elementi che non soddisfano il predicato/funzione
+     * @param fun Il predicato/funzione da applicare
      * @return true se la collezione è stata modificata, false altrimenti
      */
     default boolean Filter(Predicate<Data> fun) {
         Natural oldsize = Size();
-        if (fun != null) {
-            ForwardIterator<Data> itr = FIterator();
-            while (itr.IsValid()) {
-                Data dat = itr.GetCurrent();
+        if (fun != null) { // Null check
+            ForwardIterator<Data> itr = FIterator(); // iteratore
+            while (itr.IsValid()) { // itera finche ci sono elementi
+                Data dat = itr.GetCurrent(); // prende il dato
                 if (fun.Apply(dat)) {
                     // Elemento soddisfa il predicato
                     itr.Next();
@@ -41,11 +41,11 @@ public interface Collection<Data> extends ClearableContainer, InsertableContaine
   /* Override specific member functions from ClearableContainer               */
   /* ************************************************************************ */
 
-  default void Clear(){ //???
+  default void Clear(){
       ForwardIterator<Data> iter = FIterator();
-      while(iter.IsValid()){
-          Remove(iter.GetCurrent());
-          iter.Reset();
+      while(iter.IsValid()){ // itera while ci sono elementi
+          Remove(iter.GetCurrent()); // getCurrent e remove
+          iter.Reset(); // RESET DI ITERATORE
       }
   }
 

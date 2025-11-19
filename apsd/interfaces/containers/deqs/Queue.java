@@ -6,39 +6,23 @@ import apsd.interfaces.containers.base.InsertableContainer;
 
 public interface Queue<Data> extends ClearableContainer, InsertableContainer<Data> {
 
-    /**
-     * @return l'elemento in testa alla coda.
-     */
     Data Head();
 
-    /**
-     * Rimuove l'elemento in testa alla coda.
-     */
-    Data Dequeue();
+    void Dequeue();
 
-    /**
-     * @return l'elemento che era in testa e lo rimuove.
-     */
+    void Enqueue(Data dat);
+
     default Data HeadNDequeue(){
-        Data dat = Head();
+        Data head = Head();
         Dequeue();
-        return dat;
+        return head;
     }
 
-    /**
-     * Aggiunge un elemento in fondo alla coda.
-     * @param dat l'elemento da aggiungere.
-     */
-    void Enqueue(Data dat);
 
   /* ************************************************************************ */
   /* Override specific member functions from ClearableContainer               */
   /* ************************************************************************ */
 
-    /**
-     * Implementa Clear() usando i nuovi metodi
-     * Svuota la coda chiamando Dequeue() finché non è vuota.
-     */
     @Override
     default void Clear() {
         while (!IsEmpty()) {
@@ -50,10 +34,6 @@ public interface Queue<Data> extends ClearableContainer, InsertableContainer<Dat
   /* Override specific member functions from InsertableContainer              */
   /* ************************************************************************ */
 
-    /**
-     * Implementa Insert() mappandolo semanticamente a Enqueue().
-     * Come da test, si assume che Enqueue() abbia successo e quindi Insert() ritorni true.
-     */
     @Override
     default boolean Insert(Data dat) {
         Enqueue(dat);

@@ -42,7 +42,7 @@ abstract public class ContainerBaseTest<Con extends Container> implements Contai
   public void BeginTest(String str) {
     unittesttry++;
     System.out.print("   - " + unittesttry + " Test " + str + ": ");
-  }
+  };
 
   @Override
   public void EndTest() {
