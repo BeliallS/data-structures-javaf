@@ -169,7 +169,7 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
      * che utilizza GetAt/SetAt (O(1)) per evitare il default O(N^2).
      */
     @Override
-    public void ShiftRight(Natural pos, Natural num) {
+    public void ShiftRight(Natural pos, Natural num) throws IndexOutOfBoundsException {
         long startPos = pos.ToLong();
         long shift = num.ToLong();
         if (shift <= 0) return;
@@ -197,5 +197,10 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         for (long i = startPos; i < endNull && i < newSize; i++) {
             SetAt(null, Natural.Of(i));
         }
+    }
+
+    @Override
+    public void ShiftLastRight() {
+        Expand(Natural.ONE);
     }
 }

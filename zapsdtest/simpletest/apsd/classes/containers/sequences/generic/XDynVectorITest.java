@@ -75,7 +75,7 @@ abstract public class XDynVectorITest extends XDynVectorTest<Long> {
         @Test
         @DisplayName("Check starting from a NonEmpty Vector")
         public void NonEmpty() {
-            // Initial State: [4, 3, 2, 0, 1]
+            // Initial State: [4, 3, 2, 0, 1], Size=5
             NewNonEmptyContainer();
 
             // 1. Basic Access
@@ -83,64 +83,65 @@ abstract public class XDynVectorITest extends XDynVectorTest<Long> {
             TestGetLast(1L, false);
 
             // 2. Modify
-            TestSetFirst(5L, false); // [5, 3, 2, 0, 1]
-            TestSetLast(4L, false);  // [5, 3, 2, 0, 4]
-
+            TestSetFirst(5L, false); // -> [5, 3, 2, 0, 1]
+            TestSetLast(4L, false);  // -> [5, 3, 2, 0, 4]
             TestExists(4L, true);
 
             // 3. Folds
-            // Sum: 5+3+2+0+4 = 14
-            TestFoldForward((dat, acc) -> acc + dat, 0L, 14L);
-            // Product: 5*3*2*0*4 = 0
-            TestFoldForward((dat, acc) -> acc * dat, 1L, 0L);
+            TestFoldForward((dat, acc) -> acc + dat, 0L, 14L); // Sum
+            TestFoldForward((dat, acc) -> acc * dat, 1L, 0L);  // Product
 
             // 4. Update
             TestGetAt(Natural.Of(3), 0L, false);
-            TestSetAt(1L, Natural.Of(3), false); // [5, 3, 2, 1, 4]
-
-            // Product: 5*3*2*1*4 = 120
-            TestFoldForward((dat, acc) -> acc * dat, 1L, 120L);
-
+            TestSetAt(1L, Natural.Of(3), false); // -> [5, 3, 2, 1, 4]
+            TestFoldForward((dat, acc) -> acc * dat, 1L, 120L); // Product again
             TestPrintContent("Before Shrink");
 
-            // 5. Realloc (Shrink) -> [5, 3]
+            // 5. Realloc (Shrink)
+            // NOTA: Realloc in DynVector cambia la CAPACITÀ. La dimensione (elementi validi)
+            // viene troncata se la nuova capacità è inferiore alla dimensione corrente.
+            // State: [5, 3, 2, 1, 4] (Size 5) -> Realloc(2) -> State: [5, 3] (Size 2, Cap 2)
             TestRealloc(Natural.Of(2));
             TestPrintContent("After Shrink");
-
+            TestSize(2, false); // Dimensione troncata a 2
             TestFoldForward((dat, acc) -> acc * dat, 1L, 15L);
 
-            // 6. Realloc (Grow) -> [5, 3, null, null]
+            // 6. Realloc (Grow)
+            // La dimensione (2) NON cambia, solo la capacità.
+            // State: [5, 3] (Size 2, Cap 2) -> Realloc(4) -> State: [5, 3] (Size 2, Cap 4)
             TestRealloc(Natural.Of(4));
+            TestSize(2, false); // Dimensione resta 2
 
             // 7. Shift Right (Dynamic = Expand)
-            // Shift Index 1 ('3') by 2.
-            // State: [5, null, null, 3, null, null] (Size becomes 6)
+            // Stato: [5, 3] (Size 2, Cap 4). ShiftRight(pos=1, num=2)
+            // La dimensione diventa 2 + 2 = 4.
+            // Stato: [5, null, null, 3]
             TestShiftRight(Natural.ONE, Natural.Of(2));
             TestPrintContent("After Shift Right");
-
-            // FIX: Size check adjusted for Dynamic Vector (4 + 2 = 6)
-            TestSize(6L, false);
+            TestSize(4L, false); // CORREZIONE: La dimensione è 4 (2 + 2)
 
             // 8. Shift Left (Dynamic = Reduce)
-            // Shift Index 0 ('5') by 1. (Removes Index 0)
-            // State: [null, null, 3, null, null] (Size becomes 5)
+            // Stato: [5, null, null, 3] (Size 4). ShiftLeft(pos=0, num=1)
+            // Rimuove l'elemento in testa. La dimensione diventa 4 - 1 = 3.
+            // Stato: [null, null, 3, null]
             TestShiftLeft(Natural.ZERO, Natural.ONE);
-
-            // FIX: Size check adjusted (6 - 1 = 5)
-            TestSize(5L, false);
+            TestSize(3L, false); // CORREzione: La dimensione è 3 (4 - 1)
 
             // 9. Shift Right Again
-            // Insert 2 gaps at 0.
-            // State: [null, null, null, null, 3, null, null] (Size 7)
+            // Stato: [null, null, 3, null] (Size 3). ShiftRight(pos=0, num=2)
+            // Inserisce 2 spazi all'inizio. La dimensione diventa 3 + 2 = 5.
+            // Stato: [null, null, null, null, 3]
             TestShiftRight(Natural.ZERO, Natural.Of(2));
             TestPrintContent("Before First/Last Shift");
+            TestSize(5L, false); // CORREZIONE: La dimensione è 5 (3 + 2)
 
             // 10. First/Last Shift
-            TestShiftFirstRight(); // Insert gap at head -> Size 8
-            TestShiftLastRight();  // Append gap at tail -> Size 9
+            // Stato: [null, null, null, null, 3] (Size 5)
+            TestShiftFirstRight(); // Inserisce spazio in testa -> Size 6
+            TestShiftLastRight();  // Inserisce spazio in coda -> Size 7
 
-            // FIX: Final size check
-            TestSize(9L, false);
+            // CORREZIONE: La dimensione finale è 7
+            TestSize(7L, false);
             TestPrintContent("Final State");
 
             TestClear();

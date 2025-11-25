@@ -135,7 +135,7 @@ public class DynVector<Data> extends DynLinearVectorBase<Data> {
      * @param num il numero di posizioni di cui spostare
      */
     @Override
-    public void ShiftRight(Natural pos, Natural num) {
+    public void ShiftRight(Natural pos, Natural num) throws IndexOutOfBoundsException {
         long startPos = pos.ToLong();
         long shift = num.ToLong();
         if (shift <= 0) return;

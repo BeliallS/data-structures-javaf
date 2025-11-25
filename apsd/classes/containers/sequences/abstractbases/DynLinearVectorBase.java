@@ -120,4 +120,8 @@ abstract public class DynLinearVectorBase<Data> extends LinearVectorBase<Data> i
         Shrink();
     }
 
+    @Override
+    public void ShiftLastRight() {
+        Expand(Natural.ONE);
+    }
 }

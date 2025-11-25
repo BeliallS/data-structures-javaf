@@ -23,14 +23,14 @@ abstract public class XListITest extends XListTest<Long> {
     public void NewNonEmptyContainer() {
         // Setup state: [1, 2, 5, 0, 4, 9, 0, 5, 1]
         NewEmptyContainer();
-        TestInsert(0L, true);       // [0]
+        TestInsertLast(0L);         // [0]
         TestInsertLast(4L);         // [0, 4]
         TestInsertFirst(5L);        // [5, 0, 4]
         TestInsertLast(9L);         // [5, 0, 4, 9]
         TestInsertFirst(2L);        // [2, 5, 0, 4, 9]
         TestInsertFirst(1L);        // [1, 2, 5, 0, 4, 9]
-        TestInsert(0L, true);       // [1, 2, 5, 0, 4, 9, 0]
-        TestInsert(5L, true);       // [1, 2, 5, 0, 4, 9, 0, 5]
+        TestInsertLast(0L);       // [1, 2, 5, 0, 4, 9, 0]
+        TestInsertLast(5L);       // [1, 2, 5, 0, 4, 9, 0, 5]
         TestInsertLast(1L);         // [1, 2, 5, 0, 4, 9, 0, 5, 1]
 
         TestSize(9, false);
