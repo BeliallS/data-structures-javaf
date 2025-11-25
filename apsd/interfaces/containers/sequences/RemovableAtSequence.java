@@ -30,7 +30,7 @@ public interface RemovableAtSequence<Data> extends Sequence<Data> {
      */
   default void RemoveFirst(){
       if (IsEmpty()) {
-          return;
+          throw new IndexOutOfBoundsException("Empty");
       }
       AtNRemove(Natural.ZERO);
   }
@@ -53,7 +53,7 @@ public interface RemovableAtSequence<Data> extends Sequence<Data> {
      */
   default void RemoveLast()throws IndexOutOfBoundsException{
       if (IsEmpty()) {
-          return;
+          throw new IndexOutOfBoundsException("Empty");
       }
       RemoveAt(Size().Decrement());
   }

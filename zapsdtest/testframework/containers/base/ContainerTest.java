@@ -2,44 +2,46 @@ package zapsdtest.testframework.containers.base;
 
 import apsd.interfaces.containers.base.Container;
 import apsd.classes.utilities.Natural;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public interface ContainerTest<Con extends Container> {
 
-  Con ThisContainer();
+    Con ThisContainer();
+    void BeginTest(String str);
+    void EndTest();
 
-  void BeginTest(String str);
-  void EndTest();
+    // RENAMED: 'edgeCase' -> 'expectDifference' just to be clearer
+    default void TestSize(long expectedSize, boolean expectDifference) {
+        BeginTest("Size");
+        Natural size = ThisContainer().Size();
+        assertNotNull(size, "Size() should not return null");
 
-  default void TestSize(long expectedSize, boolean edgeCase) {
-    BeginTest("Size");
-    Natural size = ThisContainer().Size();
-    assertNotNull(size, "Size() should not return null");
-    if (edgeCase) {
-      assertNotEquals(expectedSize, size.ToLong(), "Size should not be " + expectedSize);
-    } else {
-      assertEquals(expectedSize, size.ToLong(), "Size should be " + expectedSize);
+        if (expectDifference) {
+            // Used when you want to ensure Size is NOT a specific number
+            assertNotEquals(expectedSize, size.ToLong(), "Size should NOT be " + expectedSize);
+        } else {
+            // Used when you want to ensure Size IS a specific number
+            assertEquals(expectedSize, size.ToLong(), "Size should be " + expectedSize);
+        }
+        EndTest();
     }
-    EndTest();
-  }
 
-  default void TestIsEmpty(boolean expectedEmpty, boolean edgeCase) {
-    BeginTest("IsEmpty");
-    boolean isEmpty = ThisContainer().IsEmpty();
-    if (edgeCase) {
-      assertNotEquals(expectedEmpty, isEmpty, "IsEmpty should not be " + expectedEmpty);
-    } else {
-      assertEquals(expectedEmpty, isEmpty, "IsEmpty should be " + expectedEmpty);
+    // SIMPLIFIED: Removed the second parameter entirely.
+    // If you want to test that it IS empty -> pass true.
+    // If you want to test that it is NOT empty -> pass false.
+    default void TestIsEmpty(boolean expectedEmpty) {
+        BeginTest("IsEmpty");
+        boolean actual = ThisContainer().IsEmpty();
+
+        assertEquals(expectedEmpty, actual, "IsEmpty should be " + expectedEmpty);
+        EndTest();
     }
-    EndTest();
-  }
 
-  default void TestSizeIsEmptyConsistency() {
-    BeginTest("Size-IsEmpty Consistency");
-    assertEquals(ThisContainer().Size().IsZero(), ThisContainer().IsEmpty(),
-      "Size().IsZero() should equal IsEmpty()");
-    EndTest();
-  }
-
+    // Kept this exactly as you had it (it was perfect)
+    default void TestSizeIsEmptyConsistency() {
+        BeginTest("Size-IsEmpty Consistency");
+        assertEquals(ThisContainer().Size().IsZero(), ThisContainer().IsEmpty(),
+                "Size().IsZero() should equal IsEmpty()");
+        EndTest();
+    }
 }

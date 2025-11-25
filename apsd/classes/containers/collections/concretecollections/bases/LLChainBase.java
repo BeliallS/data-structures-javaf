@@ -337,7 +337,7 @@ abstract public class LLChainBase<Data> implements Chain<Data> {
 
     @Override
     public void RemoveFirst(){
-        if(headref.IsNull()) return;
+        if(headref.IsNull()) throw new IndexOutOfBoundsException("Empty");
         LLNode<Data> node = headref.Get();
         if(tailref.Get() == node){
             headref.Set(null);
@@ -359,7 +359,7 @@ abstract public class LLChainBase<Data> implements Chain<Data> {
 
     @Override
     public void RemoveLast(){
-        if(headref.IsNull()) return;
+        if(headref.IsNull()) throw new IndexOutOfBoundsException("Empty");
         BackwardIterator<Box<LLNode<Data>>> iter = BRefIterator();
         iter.GetCurrent().Set(null);
         iter.Prev();

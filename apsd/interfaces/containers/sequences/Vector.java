@@ -55,7 +55,7 @@ public interface Vector<Data> extends ReallocableContainer, MutableSequence<Data
      */
     default void ShiftLastLeft(){
         if (IsEmpty()) return;
-        ShiftLeft(Size().Decrement());
+        ShiftLeft(Size().Decrement(), Natural.ONE);
     }
 
     /**
@@ -120,7 +120,7 @@ public interface Vector<Data> extends ReallocableContainer, MutableSequence<Data
      */
     default void ShiftLastRight(){
         if (IsEmpty()) return;
-        ShiftRight(Size().Decrement());
+        ShiftRight(Size().Decrement(), Natural.ONE);
     }
 
 
