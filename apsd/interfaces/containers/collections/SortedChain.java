@@ -37,11 +37,10 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
                 // elem < dat. Questo è un potenziale predecessore.
                 bestIdx.Set(currentIdx.Get()); // Salva l'indice corrente
 
-                // *** CORRETTO: Usa la logica 'Box' e 'Natural' (immutabile) ***
                 currentIdx.Set(currentIdx.Get().Increment());
                 return false; // Continua
             } else {
-                // elem >= dat. Superato il punto.
+                // elem >= dat. Superato il punto
                 return true; // Interrompi
             }
         });
@@ -51,9 +50,6 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
         return (result != null) ? result : Size(); // Restituisce Size() se non trovato
     }
 
-    /**
-     * Trova l'indice del successore (l'elemento più piccolo > dat).
-     */
     default Natural SearchSuccessor(Data dat) {
         final MutableNatural idx = new MutableNatural(0L);
 
@@ -73,14 +69,13 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
 
             int cmp = elem.compareTo(dat);
             if (cmp > 0) {
-                return true; // Trovato il primo successore. Stop.
+                return true; // Trovato il primo successore
             }
             idx.Increment();
             return false; // Continua (elem <= dat)
         });
 
-        // Se 'found' è true, l'attraversamento è stato interrotto
-        // e 'idx' contiene l'indice del successore.
+        // Se 'found' è true, l'attraversamento è stato interrotto e 'idx' contiene l'indice del successore
         return found ? idx.ToNatural() : Size();
     }
 
@@ -95,29 +90,18 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
 
         // Loop finché 'i' è valido (Size() si riduce)
         while (i.compareTo(Size()) < 0 && j.compareTo(chn.Size()) < 0) {
-            // GetAt(i) è O(N) per LL, O(1) per V
-            // chn.GetAt(j) è O(N) o O(1)
             int cmp = GetAt(i).compareTo(chn.GetAt(j));
 
             if (cmp < 0) {
-                // Elemento in 'this' è < di quello in 'chn'.
-                // Non può essere nell'intersezione. Rimuovi.
-                RemoveAt(i); // O(N) per LL, O(N) per V
-                // *** CORREZIONE LOGICA: Non incrementare 'i' ***
-                // RemoveAt(i) sposta l'elemento (i+1) in posizione (i).
+                RemoveAt(i);
             } else if (cmp > 0) {
-                // Elemento in 'chn' è più piccolo. Avanza 'j'.
                 j = j.Increment();
             } else {
-                // cmp == 0. Elemento è in entrambi. Tienilo.
-                // Avanza entrambi gli indici.
                 i = i.Increment();
                 j = j.Increment();
             }
         }
-        // Pulisci la coda
-        // Se 'j' ha raggiunto la fine, tutti gli elementi rimanenti
-        // in 'this' (da 'i' in poi) non sono in 'chn' e vanno rimossi.
+
         while (i.compareTo(Size()) < 0) {
             RemoveAt(i);
         }
@@ -136,11 +120,6 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
     /* Override specific member functions from OrderedSet                       */
     /* ************************************************************************ */
 
-    /**
-     * Sovrascrive l'implementazione VERDE (O(N) lenta) di OrderedSet.
-     * Usiamo GetFirst() (VERDE, O(N)) che è più efficiente
-     * perché ora (grazie a SortedSequence) sappiamo che l'iteratore è ordinato.
-     */
     @Override
     default Data Min() throws NoSuchElementException {
         if (IsEmpty()) {
@@ -165,11 +144,6 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
         RemoveFirst();
     }
 
-    /**
-     * (BLU -> VERDE)
-     * Sovrascrive l'implementazione VERDE (O(N) lenta) di OrderedSet.
-     * Usiamo GetLast() (VERDE, O(N))
-     */
     @Override
     default Data Max() throws NoSuchElementException {
         if (IsEmpty()) {
@@ -194,11 +168,6 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
         RemoveLast();
     }
 
-    /**
-     * Sovrascrive l'implementazione VERDE (O(N) lenta) di OrderedSet.
-     * Deleghiamo al nostro nuovo metodo VERDE (SearchPredecessor)
-     * e a GetAt (VERDE, O(N)).
-     */
     @Override
     default Data Predecessor(Data dat) {
         Natural idx = SearchPredecessor(dat);
@@ -225,12 +194,6 @@ public interface SortedChain<Data extends Comparable<? super Data>> extends Orde
         }
     }
 
-    /**
-     * (BLU -> VERDE)
-     * Sovrascrive l'implementazione VERDE (O(N) lenta) di OrderedSet.
-     * Deleghiamo al nostro nuovo metodo VERDE (SearchSuccessor)
-     * e a GetAt (VERDE, O(N)).
-     */
     @Override
     default Data Successor(Data dat) {
         Natural idx = SearchSuccessor(dat);

@@ -4,12 +4,6 @@ import apsd.classes.utilities.Natural;
 import apsd.interfaces.containers.base.TraversableContainer;
 import apsd.interfaces.containers.sequences.DynVector;
 
-/**
- * Classe base astratta per un vettore circolare dinamico.
- * Gestisce la logica di ridimensionamento e la conversione da indici logici a fisici.
- *
- * @param <Data> Il tipo di dati memorizzati nel vettore.
- */
 abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Data> implements DynVector<Data>{
 
     protected long size = 0L;
@@ -24,17 +18,11 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         this.size = 0L;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Natural Size() {
         return Natural.Of(this.size);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void Clear() {
         this.size = 0L;
@@ -42,16 +30,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         super.Clear();
     }
 
-    /**
-     * Rialloca il vettore con una nuova capacità.
-     * <p>
-     * Questo metodo gestisce la complessità della copia degli elementi da un buffer
-     * circolare a un nuovo array lineare. Gli elementi vengono "srotolati"
-     * dalla loro disposizione circolare e copiati in modo lineare nel nuovo array.
-     *
-     * @param newsize La nuova capacità del vettore.
-     * @throws ArithmeticException se la nuova dimensione supera Integer.MAX_VALUE.
-     */
     @Override
     @SuppressWarnings("unchecked")
     public void Realloc(Natural newsize) {
@@ -80,9 +58,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void Expand(Natural n) {
         long nLong = n.ToLong();
@@ -103,11 +78,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         this.size = newSize;
     }
 
-    /**
-     * Rimuove 'n' elementi dalla fine logica del vettore.
-     *
-     * @param n il numero di elementi da rimuovere.
-     */
     @Override
     public void Reduce(Natural n) {
         long nLong = n.ToLong();
@@ -130,9 +100,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         Shrink();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     protected void ArrayAlloc(Natural newsize) {
         super.ArrayAlloc(newsize);
@@ -140,9 +107,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         this.start = 0L;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void ShiftLeft(Natural pos, Natural num) {
         long startPos = pos.ToLong();
@@ -162,12 +126,6 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
         Reduce(num);
     }
 
-    /**
-     * Esegue uno spostamento a destra degli elementi.
-     * <p>
-     * Questa è un'ottimizzazione O(N) per lo spostamento di blocco,
-     * che utilizza GetAt/SetAt (O(1)) per evitare il default O(N^2).
-     */
     @Override
     public void ShiftRight(Natural pos, Natural num) throws IndexOutOfBoundsException {
         long startPos = pos.ToLong();

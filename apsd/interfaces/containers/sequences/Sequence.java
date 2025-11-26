@@ -29,7 +29,7 @@ public interface Sequence<Data> extends IterableContainer<Data>{
 
     default Data GetLast() throws IndexOutOfBoundsException{
         if (IsEmpty()) {
-            throw new IndexOutOfBoundsException("Cannot GetLast from an empty sequence.");
+            throw new IndexOutOfBoundsException("Can't GetLast from an empty sequence");
         }
 
         return GetAt(Size().Decrement());

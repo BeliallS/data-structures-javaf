@@ -58,7 +58,6 @@ abstract public class DynLinearVectorBase<Data> extends LinearVectorBase<Data> i
 
         Data[] newArr = (Data[]) new Object[(int) newCap];
 
-        // CORREZIONE: Copia solo 'size' (elementi validi), non 'arr.length' (capacità)
         int copyLength = (int) Math.min(this.size, newCap);
         if (arr != null && copyLength > 0) {
             System.arraycopy(arr, 0, newArr, 0, copyLength);
@@ -84,12 +83,9 @@ abstract public class DynLinearVectorBase<Data> extends LinearVectorBase<Data> i
 
         long newSize = this.size + nLong;
 
-        // Chiama Grow(n) (il metodo default ereditato da ResizableContainer)
-        // che si assicura che Capacity() sia sufficiente, riallocando se necessario.
-        Grow(n); // arr.length potrebbe essere cambiato
+        Grow(n);
 
-        // (Opzionale, ma buona pratica) Fa il null-out dei nuovi slot
-        // arr è ereditato e potrebbe essere stato riallocato da Grow()
+        // Null out
         for (long i = this.size; i < newSize && i < arr.length; i++) {
             arr[(int)i] = null;
         }
@@ -108,15 +104,12 @@ abstract public class DynLinearVectorBase<Data> extends LinearVectorBase<Data> i
 
         long newSize = this.size - nLong;
 
-        // Fa il null-out degli elementi rimossi per liberare memoria (GC)
         for (long i = newSize; i < this.size; i++) {
             arr[(int)i] = null;
         }
 
         this.size = newSize;
 
-        // Chiama Shrink() (il metodo default ereditato da ResizableContainer)
-        // per controllare se la capacità può essere ridotta.
         Shrink();
     }
 

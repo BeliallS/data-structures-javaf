@@ -5,12 +5,7 @@ import apsd.interfaces.containers.base.ReallocableContainer;
 
 public interface Vector<Data> extends ReallocableContainer, MutableSequence<Data> {
 
-    /**
-     * Sposta un blocco di elementi a sinistra di {@code num} posizioni,
-     * partendo dalla posizione {@code pos}
-     * @param pos la posizione di destinazione
-     * @param num il numero di posizioni di cui spostare
-     */
+
     default void ShiftLeft(Natural pos, Natural num) {
         long startPos = ExcIfOutOfBound(pos);
         long shift = num.ToLong();
@@ -34,36 +29,23 @@ public interface Vector<Data> extends ReallocableContainer, MutableSequence<Data
         }
     }
 
-    /**
-     * Sposta l'intero vettore a sinistra di {@code num} posizioni
-     * @param num posizioni da spostare
-     */
+
     default void ShiftLeft(Natural num){
         ShiftLeft(Natural.ZERO, num);
     }
 
-    /**
-     * Sposta l'intero vettore a sinistra di 1 posizione (il primo)
-     */
+
     default void ShiftFirstLeft(){
         ShiftLeft(Natural.ONE);
     }
 
-    /**
-     * Sposta l'intero vettore a sinistra di {@code Size() - 1} posizioni
-     * Rimane solo l'ultimo elemento (nella posizione 0)
-     */
+
     default void ShiftLastLeft(){
         if (IsEmpty()) return;
         ShiftLeft(Size().Decrement(), Natural.ONE);
     }
 
-    /**
-     * Sposta tutti gli elementi da {@code pos} fino alla fine
-     * a destra di {@code num} posizioni
-     * @param pos la posizione di partenza (base 0)
-     * @param num il numero di posizioni di cui spostare
-     */
+
     default void ShiftRight(Natural pos, Natural num) throws IndexOutOfBoundsException {
         long startPos = ExcIfOutOfBound(pos);
         long shift = num.ToLong();
@@ -100,24 +82,15 @@ public interface Vector<Data> extends ReallocableContainer, MutableSequence<Data
         }
     }
 
-    /**
-     * Sposta l'intero vettore a destra di {@code num} posizioni
-     * @param num posizioni da spostare
-     */
     default void ShiftRight(Natural num){
         ShiftRight(Natural.ZERO, num);
     }
 
-    /**
-     * Sposta l'intero vettore a destra di 1 posizione
-     */
     default void ShiftFirstRight(){
         ShiftRight(Natural.ONE);
     }
 
-    /**
-     * Sposta l'intero vettore a destra di {@code Size()-1 } posizioni
-     */
+
     default void ShiftLastRight(){
         if (IsEmpty()) return;
         ShiftRight(Size().Decrement(), Natural.ONE);

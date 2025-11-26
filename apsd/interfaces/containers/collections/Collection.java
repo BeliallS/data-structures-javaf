@@ -10,11 +10,6 @@ import apsd.interfaces.traits.Predicate;
 
 public interface Collection<Data> extends ClearableContainer, InsertableContainer<Data>, RemovableContainer<Data>, IterableContainer<Data>{
 
-    /**
-     * Rimuove dalla collezione tutti gli elementi che non soddisfano il predicato/funzione
-     * @param fun Il predicato/funzione da applicare
-     * @return true se la collezione è stata modificata, false altrimenti
-     */
     default boolean Filter(Predicate<Data> fun) {
         Natural oldsize = Size();
         if (fun != null) { // Null check

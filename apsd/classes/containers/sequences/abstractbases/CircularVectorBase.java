@@ -35,19 +35,18 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
         if (arr != null && arr.length > 0) {
             int oldCap = arr.length;
-            // Usiamo Capacity() (ereditato) che è la dimensione logica
+
             int copyLength = Math.min((int)Capacity().ToLong(), (int) newCap);
 
-            // Srotola (unroll) il buffer circolare nel nuovo array lineare
             for (int i = 0; i < copyLength; i++) {
-                // Usa l'indice logico 'i' per calcolare quello fisico vecchio
+
                 int oldPhysIdx = (int) ((start + i) % oldCap);
                 newArr[i] = arr[oldPhysIdx];
             }
         }
 
         arr = newArr;
-        start = 0L; // Il nuovo array è lineare, quindi start torna a 0
+        start = 0L;
     }
 
   /* ************************************************************************ */
@@ -92,10 +91,10 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
             int realShift = (int) (shift % arr.length);
 
-            // 1. Move the pointer backward
+            // 1. Muove il pointer indietro
             this.start = (this.start - realShift + arr.length) % arr.length;
 
-            // 2. NULLIFY the new "empty" space at the front
+            // 2. Null out dello spazio vuoto
             for (int i = 0; i < realShift; i++) {
                 arr[(int) ((this.start + i) % arr.length)] = null;
             }
@@ -112,12 +111,12 @@ abstract public class CircularVectorBase<Data> extends VectorBase<Data> {
 
             int realShift = (int) (shift % arr.length);
 
-            // 1. NULLIFY the data we are about to "drop" (Prevent Memory Leaks)
+            // 1. Null-out dei spazi
             for (int i = 0; i < realShift; i++) {
                 arr[(int) ((this.start + i) % arr.length)] = null;
             }
 
-            // 2. Move the pointer forward
+            // 2. Muove il pointer avanti
             this.start = (this.start + realShift) % arr.length;
         } else {
             super.ShiftLeft(pos, num);

@@ -9,19 +9,19 @@ import apsd.interfaces.containers.sequences.MutableSequence;
 public class CircularVector<Data> extends CircularVectorBase<Data>{
 
     public CircularVector() {
-        super(); // Chiama CircularVectorBase()
+        super();
     }
 
     public CircularVector(Natural inisize) {
-        super(inisize); // Chiama CircularVectorBase(inisize)
+        super(inisize);
     }
 
     public CircularVector(TraversableContainer<Data> con) {
         // 1. Alloca arr con la dimensione del container e start=0
         super(con.Size());
 
-        // 2. Copia gli elementi in modo lineare (arr[0], arr[1], ...)
-        //    'arr' e 'start' sono ereditati. 'start' è 0.
+        // 2. Copia gli elementi in modo lineare
+
         final Natural index = new Natural(0L);
         con.TraverseForward(dat -> {
             arr[(int) index.Increment().ToLong()] = dat;
@@ -31,9 +31,9 @@ public class CircularVector<Data> extends CircularVectorBase<Data>{
 
     @SuppressWarnings("unchecked")
     protected CircularVector(Data[] arr) {
-        super(); // Chiama il costruttore di default di CircularVectorBase
+        super();
         this.arr = (arr != null) ? arr : (Data[]) new Object[0];
-        this.start = 0L; // Un nuovo array (da SubSequence) è sempre lineare
+        this.start = 0L;
     }
 
     @Override
