@@ -17,8 +17,8 @@ public class LLSetITest extends WSetITest {
   public void NewEmptyContainer() { container = new WSet<>(new LLList<>()); }
 
   @Override
-  public WSet<Long> GetNewEmptyContainer() { return new WSet<Long>(new LLList<>()); }
+  public WSet<Long> GetNewEmptyContainer() { return new WSet<Long>(new LLSortedChain<>()); }
 
-  public WSet<Long> GetNewNonEmptyContainer(TraversableContainer<Long> con) { return new WSet<>(new LLList<>(), con); }
+  public WSet<Long> GetNewNonEmptyContainer(TraversableContainer<Long> con) { return new WSet<>(new LLSortedChain<>(), con); }
 
 }
