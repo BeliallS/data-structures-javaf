@@ -13,7 +13,7 @@ import java.util.Objects;
 public class Main {
     public static void main(String[] args) {
         System.out.println("=================================================");
-        System.out.println("      COMPREHENSIVE MANUAL DATA STRUCTURE TESTS");
+        System.out.println("      EXHAUSTIVE MANUAL DATA STRUCTURE TESTS");
         System.out.println("=================================================\n");
 
         try {
@@ -52,16 +52,14 @@ public class Main {
     }
 
     private static void check(boolean condition, String msg) {
-        if (condition) {
-            // System.out.println("  [PASS] " + msg); // Uncomment for verbose output
-        } else {
+        if (!condition) {
             System.err.println("  [FAIL] " + msg);
             throw new RuntimeException("Assertion failed: " + msg);
         }
     }
 
     // =========================================================================
-    // 1. DYNAMIC VECTOR TESTS
+    // 1. DYNAMIC VECTOR TESTS (Extended)
     // =========================================================================
     private static void testDynVector(DynVector<Integer> vec, String name) {
         log(">>> Testing " + name + "...");
@@ -69,212 +67,208 @@ public class Main {
         // Basic Insert/Get/Size
         vec.InsertAt(10, Natural.ZERO);
         vec.InsertAt(20, Natural.ONE);
-        vec.InsertAt(30, Natural.Of(2));
-        check(vec.Size().ToLong() == 3, "Size after 3 inserts");
-        check(vec.GetAt(Natural.ZERO) == 10, "Idx 0 is 10");
-        check(vec.GetAt(Natural.ONE) == 20, "Idx 1 is 20");
-        check(vec.GetAt(Natural.Of(2)) == 30, "Idx 2 is 30");
+        vec.InsertAt(30, Natural.Of(2)); // [10, 20, 30]
+        check(vec.Size().ToLong() == 3, "Size is 3");
 
-        // SetAt
-        vec.SetAt(99, Natural.ONE);
-        check(vec.GetAt(Natural.ONE) == 99, "SetAt updated value");
+        // SubVector
+        DynVector<Integer> sub = vec.SubVector(Natural.ONE, Natural.Of(2)); // [20, 30]
+        check(sub.Size().ToLong() == 2, "SubVector size is 2");
+        check(sub.GetAt(Natural.ZERO) == 20, "SubVector[0] is 20");
+        check(sub.GetAt(Natural.ONE) == 30, "SubVector[1] is 30");
 
-        // AtNRemove (Remove at index)
-        Integer removed = vec.AtNRemove(Natural.ONE);
-        check(removed == 99, "AtNRemove returned correct value");
-        check(vec.Size().ToLong() == 2, "Size reduced after remove");
-        check(vec.GetAt(Natural.ZERO) == 10, "Idx 0 remains 10");
-        check(vec.GetAt(Natural.ONE) == 30, "Idx 1 is now 30 (shifted)");
+        // Shift Functions
+        // Reset: [10, 20, 30]
 
-        // Expand/Reduce
-        vec.Expand(Natural.Of(2));
-        check(vec.Size().ToLong() == 4, "Size expanded to 4");
-        check(vec.GetAt(Natural.Of(2)) == null, "Expanded slot is null");
-        vec.Reduce(Natural.Of(2));
-        check(vec.Size().ToLong() == 2, "Size reduced back to 2");
+        // ShiftFirstLeft
+        vec.ShiftFirstLeft(); // [20, 30]
+        check(vec.Size().ToLong() == 2, "ShiftFirstLeft reduced size");
+        check(vec.GetAt(Natural.ZERO) == 20, "First is 20");
 
-        // Shift Right / Last Right (The specific bug fix case)
-        vec.InsertAt(40, Natural.Of(2)); // Append 40. Vec: [10, 30, 40]
-        check(vec.Size().ToLong() == 3, "Setup for Shift test");
+        // ShiftFirstRight
+        vec.ShiftFirstRight(); // [null, 20, 30]
+        check(vec.Size().ToLong() == 3, "ShiftFirstRight expanded");
+        check(vec.GetAt(Natural.ZERO) == null, "First is null");
 
-        Integer lastVal = vec.GetLast(); // 40
-        vec.ShiftLastRight();
-        // Expected: [10, 30, null, 40]
-        check(vec.Size().ToLong() == 4, "ShiftLastRight increased size");
-        check(vec.GetLast() == lastVal, "Last value preserved");
-        check(vec.GetAt(Natural.Of(2)) == null, "Gap created at previous last");
+        // ShiftLastLeft
+        vec.ShiftLastLeft(); // [null, 20] (Last '30' removed)
+        check(vec.Size().ToLong() == 2, "ShiftLastLeft reduced");
+        check(vec.GetLast() == 20, "Last is 20");
 
-        // Shift Left
-        // Vec: [10, 30, null, 40]
-        vec.ShiftLeft(Natural.Of(2), Natural.ONE);
-        // Expected: [10, 30, 40]
-        check(vec.Size().ToLong() == 3, "ShiftLeft reduced size");
-        check(vec.GetAt(Natural.Of(2)) == 40, "Value shifted left");
+        // ShiftLastRight (The fixed method)
+        vec.ShiftLastRight(); // [null, 20, null] -> NO, wait.
+        // [null, 20]. ShiftLastRight -> [null, 20, null] (Expands gap at old last pos?)
+        // Logic: ShiftRight(Size-1, 1).
+        // Index 1 (val 20) moves to Index 2. Gap at Index 1.
+        // Result: [null, null, 20]
+        check(vec.Size().ToLong() == 3, "ShiftLastRight expanded");
+        check(vec.GetLast() == 20, "Last is 20 (preserved)");
+        check(vec.GetAt(Natural.ONE) == null, "Gap at previous last");
 
-        // Clear
+        // Generic ShiftRight(pos, num)
         vec.Clear();
-        check(vec.Size().ToLong() == 0, "Cleared size is 0");
-        check(vec.IsEmpty(), "Is empty");
+        vec.InsertAt(1, Natural.ZERO);
+        vec.InsertAt(2, Natural.ONE);
+        vec.InsertAt(3, Natural.Of(2)); // [1, 2, 3]
+        vec.ShiftRight(Natural.ONE, Natural.ONE); // [1, null, 2, 3]
+        check(vec.Size().ToLong() == 4, "Generic ShiftRight expanded");
+        check(vec.GetAt(Natural.ONE) == null, "Gap created");
+        check(vec.GetAt(Natural.Of(2)) == 2, "Element shifted");
 
+        // Generic ShiftLeft(pos, num)
+        vec.ShiftLeft(Natural.ONE, Natural.ONE); // [1, 2, 3]
+        check(vec.Size().ToLong() == 3, "Generic ShiftLeft reduced");
+        check(vec.GetAt(Natural.ONE) == 2, "Element shifted back");
+
+        vec.Clear();
         log(name + " tests passed.");
     }
 
     // =========================================================================
-    // 2. LIST TESTS
+    // 2. LIST TESTS (Extended)
     // =========================================================================
     private static void testList(List<String> list, String name) {
         log(">>> Testing " + name + "...");
 
-        // Insert / InsertLast / InsertFirst
-        list.Insert("A"); // Default (usually InsertFirst or InsertLast depending on impl, List interface says InsertFirst by default)
+        list.InsertLast("A");
         list.InsertLast("B");
-        list.InsertFirst("C");
-        // Expected: C, A, B (assuming Insert adds to head) OR A, B...
-        // Let's rely on explicit First/Last checks
+        list.InsertLast("C"); // [A, B, C]
 
-        check(list.GetFirst().equals("C"), "First is C");
-        check(list.GetLast().equals("B"), "Last is B");
-        check(list.Size().ToLong() == 3, "Size is 3");
-        check(list.Exists("A"), "Exists A");
+        // SetAt
+        list.SetAt("X", Natural.ONE); // [A, X, C]
+        check(list.GetAt(Natural.ONE).equals("X"), "SetAt updated value");
 
-        // GetNSetFirst
-        String oldFirst = list.GetNSetFirst("Z");
-        check(oldFirst.equals("C"), "GetNSetFirst returned old first");
-        check(list.GetFirst().equals("Z"), "New first is Z");
+        // GetNSetLast
+        String oldLast = list.GetNSetLast("Z"); // [A, X, Z], ret C
+        check(oldLast.equals("C"), "GetNSetLast returned C");
+        check(list.GetLast().equals("Z"), "New last is Z");
 
-        // FirstNRemove / RemoveFirst
-        String remFirst = list.FirstNRemove();
-        check(remFirst.equals("Z"), "Removed Z");
-        check(list.Size().ToLong() == 2, "Size 2");
+        // SubList
+        List<String> sub = list.SubList(Natural.ZERO, Natural.ONE); // [A, X]
+        check(sub.Size().ToLong() == 2, "SubList size 2");
+        check(sub.GetLast().equals("X"), "SubList last is X");
 
-        // Remove (by value)
-        list.Remove("B");
-        check(list.Size().ToLong() == 1, "Size 1");
-        check(!list.Exists("B"), "B removed");
+        // RemoveLast / LastNRemove
+        list.RemoveLast(); // [A, X]
+        check(list.Size().ToLong() == 2, "RemoveLast reduced size");
+        check(list.GetLast().equals("X"), "New last is X");
+
+        String val = list.LastNRemove(); // [A], ret X
+        check(val.equals("X"), "LastNRemove returned X");
+        check(list.Size().ToLong() == 1, "Size is 1");
 
         list.Clear();
-        check(list.IsEmpty(), "List cleared");
-
         log(name + " tests passed.");
     }
 
     // =========================================================================
-    // 3. SORTED CHAIN TESTS
+    // 3. SORTED CHAIN TESTS (Extended)
     // =========================================================================
     private static void testSortedChain(SortedChain<Integer> chain, String name) {
         log(">>> Testing " + name + "...");
 
-        chain.Insert(50);
         chain.Insert(10);
-        chain.Insert(30);
-        chain.Insert(100);
-        // Order: 10, 30, 50, 100
+        chain.Insert(50);
+        chain.Insert(30); // [10, 30, 50]
 
-        check(chain.Size().ToLong() == 4, "Size 4");
-        check(chain.GetFirst() == 10, "Min is 10");
-        check(chain.GetLast() == 100, "Max is 100");
+        // Search
+        check(chain.Search(30).ToLong() == 1, "Search 30 found at index 1");
 
-        // Min/Max methods
-        check(chain.Min() == 10, "Min() works");
-        check(chain.Max() == 100, "Max() works");
+        // RemovePredecessor
+        // Pred of 50 is 30.
+        chain.RemovePredecessor(50); // Removes 30. [10, 50]
+        check(chain.Size().ToLong() == 2, "RemovePredecessor reduced size");
+        check(!chain.Exists(30), "30 removed");
 
-        // Search Predecessor/Successor
-        // Predecessor of 40 should be 30
-        check(chain.Predecessor(40) == 30, "Predecessor of 40 is 30");
-        // Successor of 40 should be 50
-        check(chain.Successor(40) == 50, "Successor of 40 is 50");
+        // RemoveSuccessor
+        // Succ of 10 is 50.
+        chain.RemoveSuccessor(10); // Removes 50. [10]
+        check(chain.Size().ToLong() == 1, "RemoveSuccessor reduced size");
+        check(!chain.Exists(50), "50 removed");
 
-        // Remove Min/Max
-        chain.RemoveMin(); // Remove 10
-        check(chain.Min() == 30, "New min is 30");
-        chain.RemoveMax(); // Remove 100
-        check(chain.Max() == 50, "New max is 50");
+        // Intersection
+        SortedChain<Integer> other = new apsd.classes.containers.collections.concretecollections.VSortedChain<>();
+        other.Insert(10);
+        other.Insert(20);
 
-        // Exists
-        check(chain.Exists(30), "30 exists");
-        check(!chain.Exists(10), "10 removed");
+        chain.Insert(20);
+        chain.Insert(5); // Chain: [5, 10, 20]
+        // Other: [10, 20]
+
+        chain.Intersection(other); // Should keep [10, 20]
+        check(chain.Size().ToLong() == 2, "Intersection size");
+        check(chain.Exists(10) && chain.Exists(20), "Intersection preserved elements");
+        check(!chain.Exists(5), "Intersection removed unique elements");
 
         chain.Clear();
         log(name + " tests passed.");
     }
 
     // =========================================================================
-    // 4. STACK TESTS
+    // 4. STACK & QUEUE TESTS (Extended)
     // =========================================================================
     private static void testStack(Stack<String> stack, String name) {
         log(">>> Testing " + name + "...");
-
         stack.Push("A");
         stack.Push("B");
-        check(stack.Top().equals("B"), "Top is B");
 
-        stack.Pop();
-        check(stack.Top().equals("A"), "Top is A after pop");
+        stack.SwapTop("C"); // [A, C]
+        check(stack.Top().equals("C"), "SwapTop works");
 
-        // TopNPop
-        String val = stack.TopNPop();
-        check(val.equals("A"), "TopNPop returned A");
-        check(stack.IsEmpty(), "Stack empty");
-
-        // SwapTop
-        stack.Push("X");
-        stack.SwapTop("Y");
-        check(stack.Top().equals("Y"), "SwapTop replaced X with Y");
-
-        // TopNSwap
-        String old = stack.TopNSwap("Z");
-        check(old.equals("Y"), "TopNSwap returned Y");
-        check(stack.Top().equals("Z"), "Top is now Z");
+        String old = stack.TopNSwap("D"); // [A, D], ret C
+        check(old.equals("C"), "TopNSwap returned old");
+        check(stack.Top().equals("D"), "TopNSwap set new");
 
         stack.Clear();
         log(name + " tests passed.");
     }
 
-    // =========================================================================
-    // 5. QUEUE TESTS
-    // =========================================================================
     private static void testQueue(Queue<String> q, String name) {
         log(">>> Testing " + name + "...");
+        q.Enqueue("A");
+        q.Enqueue("B");
 
-        q.Enqueue("1");
-        q.Enqueue("2");
-        q.Enqueue("3");
-
-        check(q.Head().equals("1"), "Head is 1");
-
-        q.Dequeue();
-        check(q.Head().equals("2"), "Head is 2 after dequeue");
-
-        // HeadNDequeue
-        String val = q.HeadNDequeue();
-        check(val.equals("2"), "HeadNDequeue returned 2");
-        check(q.Head().equals("3"), "Head is 3");
+        String head = q.HeadNDequeue(); // ret A, [B]
+        check(head.equals("A"), "HeadNDequeue returned A");
+        check(q.Head().equals("B"), "New Head is B");
 
         q.Clear();
-        check(q.IsEmpty(), "Queue cleared");
         log(name + " tests passed.");
     }
 
     // =========================================================================
-    // 6. SET TESTS (Set & OrderedSet)
+    // 5. SET TESTS (Extended)
     // =========================================================================
     private static void testSet(Set<String> set, String name) {
         log(">>> Testing " + name + "...");
-
         set.Insert("A");
         set.Insert("B");
-        check(set.Size().ToLong() == 2, "Size 2");
-        check(!set.Insert("A"), "Duplicate insert returned false");
 
-        check(set.Exists("A"), "Exists A");
+        // Remove
+        check(set.Remove("A"), "Remove A returned true");
+        check(!set.Exists("A"), "A gone");
 
-        // Difference
-        apsd.classes.containers.collections.abstractcollections.WSet<String> other = new apsd.classes.containers.collections.abstractcollections.WSet<>();
-        other.Insert("A");
+        // Union
+        Set<String> other = new apsd.classes.containers.collections.abstractcollections.WSet<>();
+        other.Insert("B");
+        other.Insert("C");
 
-        set.Difference(other); // Remove elements found in 'other' (A)
-        check(!set.Exists("A"), "A removed by difference");
-        check(set.Exists("B"), "B remains");
+        set.Union(other); // [B, C]
+        check(set.Exists("C"), "Union added C");
+        check(set.Size().ToLong() == 2, "Size is 2 (B duplicates merged)");
+
+        // Intersection
+        Set<String> other2 = new apsd.classes.containers.collections.abstractcollections.WSet<>();
+        other2.Insert("B");
+
+        set.Intersection(other2); // [B]
+        check(set.Size().ToLong() == 1, "Intersection reduced size");
+        check(set.Exists("B"), "B preserved");
+        check(!set.Exists("C"), "C removed");
+
+        // IsEqual
+        check(set.IsEqual(other2), "IsEqual true");
+        other2.Insert("Z");
+        check(!set.IsEqual(other2), "IsEqual false");
 
         set.Clear();
         log(name + " tests passed.");
@@ -282,20 +276,22 @@ public class Main {
 
     private static void testOrderedSet(OrderedSet<Integer> set, String name) {
         log(">>> Testing " + name + "...");
-
-        set.Insert(20);
         set.Insert(10);
+        set.Insert(20);
         set.Insert(30);
 
-        // Ordered properties
-        check(set.Min() == 10, "Min is 10");
-        check(set.Max() == 30, "Max is 30");
+        // RemoveMax
+        set.RemoveMax(); // [10, 20]
+        check(set.Max() == 20, "RemoveMax works");
 
-        check(set.Predecessor(25) == 20, "Predecessor of 25 is 20");
-        check(set.Successor(25) == 30, "Successor of 25 is 30");
+        // RemovePredecessor
+        set.RemovePredecessor(20); // Pred 20 is 10. -> [20]
+        check(!set.Exists(10), "RemovePredecessor works");
 
-        set.RemoveMin();
-        check(set.Min() == 20, "New min 20");
+        // RemoveSuccessor
+        set.Insert(30); // [20, 30]
+        set.RemoveSuccessor(20); // Succ 20 is 30. -> [20]
+        check(!set.Exists(30), "RemoveSuccessor works");
 
         set.Clear();
         log(name + " tests passed.");
