@@ -115,6 +115,10 @@ abstract public class DynLinearVectorBase<Data> extends LinearVectorBase<Data> i
 
     @Override
     public void ShiftLastRight() {
-        Expand(Natural.ONE);
+        if (this.size > 0) {
+            ShiftRight(Natural.Of(this.size - 1), Natural.ONE);
+        } else {
+            Expand(Natural.ONE);
+        }
     }
 }

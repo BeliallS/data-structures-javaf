@@ -172,7 +172,7 @@ abstract public class VectorBase<Data> implements Vector<Data> {
             throw new IndexOutOfBoundsException("SubSeq indices out of bounds");
         }
         Data[] subArr = (Data[]) new Object[(int)(to.ToLong() - from.ToLong() +1)];
-        for(long i = from.ToLong(); i<to.ToLong(); i++){
+        for(long i = from.ToLong(); i<=to.ToLong(); i++){
             subArr[(int)(i - from.ToLong())] = GetAt(Natural.Of(i));
         }
         return NewVector(subArr);

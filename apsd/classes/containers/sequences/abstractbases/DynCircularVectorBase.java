@@ -159,6 +159,10 @@ abstract public class DynCircularVectorBase<Data> extends CircularVectorBase<Dat
 
     @Override
     public void ShiftLastRight() {
-        Expand(Natural.ONE);
+        if (this.size > 0) {
+            ShiftRight(Natural.Of(this.size - 1), Natural.ONE);
+        } else {
+            Expand(Natural.ONE);
+        }
     }
 }
